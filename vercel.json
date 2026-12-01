@@ -1,5 +1,6 @@
 {
   "framework": null,
   "buildCommand": "node build-demo.cjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/admin", "destination": "/admin.html" }]
 }
