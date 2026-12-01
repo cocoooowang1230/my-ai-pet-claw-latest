@@ -1,4 +1,7 @@
 const fs = require('node:fs');
+const { createHash } = require('node:crypto');
+const demoVersion = createHash('sha256').update(fs.readFileSync('demo.mjs')).digest('hex').slice(0, 12);
+const demoImport = `import { demoFetch as fetch } from './demo.mjs?v=${demoVersion}';`;
 
 const source = fs.readFileSync('public/index.html', 'utf8');
 const marker = '<script type="module">';
@@ -6,7 +9,7 @@ if (!source.includes(marker)) throw new Error('Game module entry point missing')
 
 const page = source
   .replace(marker, `${marker}
-import { demoFetch as fetch } from './demo.mjs';`)
+${demoImport}`)
   .replace('驚喜球機已連線 · 每次 10 示範 credits', '展示模式 · 每次 10 示範 credits · 進度僅保留在此分頁');
 
 fs.mkdirSync('dist', { recursive: true });
@@ -19,4 +22,4 @@ const admin = fs.readFileSync('public/admin.html', 'utf8')
   .replace('匿名玩家依瀏覽器識別；伺服器保存全部紀錄。', '以下是此分頁的試玩紀錄。')
   .replace('<script src="/admin.js" defer>', '<script type="module" src="/demo-admin.mjs">');
 fs.writeFileSync('dist/admin.html', admin);
-fs.writeFileSync('dist/demo-admin.mjs', "import { demoFetch as fetch } from './demo.mjs';\n" + fs.readFileSync('public/admin.js', 'utf8'));
+fs.writeFileSync('dist/demo-admin.mjs', demoImport + '\n' + fs.readFileSync('public/admin.js', 'utf8'));

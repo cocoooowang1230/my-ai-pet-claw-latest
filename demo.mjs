@@ -1,16 +1,17 @@
 const key = 'petclaw-demo-v2';
 const cost = 10;
-const demo = JSON.parse(sessionStorage.getItem(key) || 'null') ?? {
+const defaults = {
   state: { credits: 300, plays: 0, roundSpend: 0, guaranteeCost: 150, points: 0, awards: [] },
   missRate: 70,
   prizes: [{ id: 'demo-capsule', name: '活動限定獎品', image: '', probability: 100, stock: 30, enabled: true }],
   draws: [],
   audit: []
 };
+const demo = { ...defaults, ...JSON.parse(sessionStorage.getItem(key) || 'null') };
 
 function save(next) {
   try {
-    sessionStorage.setItem(key, JSON.stringify(next));
+    sessionStorage.setItem(key, JSON.stringify({ ...demo, ...next }));
     Object.assign(demo, next);
     return true;
   } catch {
