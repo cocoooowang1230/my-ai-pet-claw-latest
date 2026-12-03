@@ -8,6 +8,7 @@ const marker = '<script type="module">';
 if (!source.includes(marker)) throw new Error('Game module entry point missing');
 
 const page = source
+  .replace('</head>', '<link rel="stylesheet" href="/demo-rewards.css"></head>')
   .replace(marker, `${marker}
 ${demoImport}
 import { setupRewards } from './demo-rewards.mjs';`)
@@ -17,6 +18,7 @@ fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', page);
 fs.copyFileSync('demo.mjs', 'dist/demo.mjs');
 fs.copyFileSync('demo-rewards.mjs', 'dist/demo-rewards.mjs');
+fs.copyFileSync('demo-rewards.css', 'dist/demo-rewards.css');
 fs.copyFileSync('public/classic.html', 'dist/classic.html');
 
 const admin = fs.readFileSync('public/admin.html', 'utf8')

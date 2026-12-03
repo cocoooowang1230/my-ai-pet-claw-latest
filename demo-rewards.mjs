@@ -8,9 +8,26 @@ export function setupRewards({ $, tr, show, getState, setState, render, api, esc
     return el;
   };
   const account = button('demoAccount', $('.utility'));
-  const rewards = button('demoRewards', $('.hud'));
-  const rp = button('rpCurrency', $('.hud'));
-  const credits = button('creditsCurrency', $('.hud'));
+  const hud = $('.hud');
+  hud.classList.add('demo-hud');
+  const wallet = document.createElement('div');
+  wallet.className = 'wallet-controls';
+  const walletLabel = document.createElement('span');
+  walletLabel.className = 'wallet-label';
+  wallet.append(walletLabel);
+  const rp = button('rpCurrency', wallet);
+  const credits = button('creditsCurrency', wallet);
+  const points = $('#points').parentElement;
+  const creditCounter = $('#balance').parentElement;
+  points.classList.add('wallet-points');
+  wallet.append(points);
+  credits.append(...creditCounter.childNodes);
+  creditCounter.remove();
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'reward-shortcuts';
+  const rewards = button('demoRewards', shortcuts);
+  shortcuts.append($('#collection'));
+  hud.append(wallet, shortcuts);
   const accountDialog = () => {
     const signedIn = !!getState().user;
     show(tr('展示帳戶','Demo account','체험 계정'),
@@ -32,7 +49,12 @@ export function setupRewards({ $, tr, show, getState, setState, render, api, esc
     const buttons = [...document.querySelectorAll('#modalContent button')];
     buttons.forEach(button=>button.disabled=true);
     try { await work(); }
-    catch(error) { $('#modalContent').append(Object.assign(document.createElement('p'),{textContent:error.message})); }
+    catch(error) {
+      $('#modalContent .reward-error')?.remove();
+      const notice=Object.assign(document.createElement('p'),{className:'reward-error',textContent:error.message});
+      notice.setAttribute('role','alert');
+      $('#modalContent').append(notice);
+    }
     finally { buttons.forEach(button=>button.disabled=false); }
   }
 
@@ -46,22 +68,30 @@ export function setupRewards({ $, tr, show, getState, setState, render, api, esc
     ];
     let body = '';
     if(tab==='shop') {
-      body = data.shop.map((item,index)=>'<p><strong>'+escape(item.name)+'</strong> · '+tr('庫存','Stock','재고')+' '+item.stock+
-        ' <button data-buy="'+index+'" data-pay="RP">'+data.prices.RP+' RP</button> <button data-buy="'+index+'" data-pay="Credits">'+data.prices.Credits+' Credits</button></p>').join('');
+      body = data.shop.map((item,index)=>'<article class="reward-card"><div class="reward-product"><span class="reward-product-icon" aria-hidden="true">🎁</span><div><strong>'+
+        escape(item.name)+'</strong><small>'+tr('剩餘庫存','In stock','남은 재고')+' '+item.stock+'</small></div></div>'+
+        '<div class="reward-buy"><button data-buy="'+index+'" data-pay="RP">'+tr('兌換','Redeem','교환')+' · '+data.prices.RP+' RP</button><button data-buy="'+index+
+        '" data-pay="Credits">'+tr('兌換','Redeem','교환')+' · '+data.prices.Credits+' Credits</button></div></article>').join('')||
+        '<p class="reward-empty">'+tr('目前沒有可兌換的商品','No items available to redeem','교환 가능한 상품이 없습니다')+'</p>';
     }
     if(tab==='warehouse') {
-      body = state.awards.map((item,index)=>'<p><button data-item="'+index+'">'+escape(item.prizeName)+'</button> '+
-        (item.status?tr('已申請寄送','Shipping requested','배송 신청 완료'):'')+'</p>').join('')||'<p>'+tr('倉庫目前沒有獎品','Your warehouse is empty','보관함이 비어 있습니다')+'</p>';
+      body = state.awards.map((item,index)=>'<article class="reward-card reward-item"><div><strong>'+escape(item.prizeName)+'</strong><small>'+
+        (item.status?tr('已申請寄送','Shipping requested','배송 신청 완료'):tr('已入庫','In warehouse','보관 중'))+
+        '</small></div><button data-item="'+index+'">'+tr('查看獎品','View item','상품 보기')+'</button></article>').join('')||
+        '<p class="reward-empty">'+tr('倉庫目前沒有獎品','Your warehouse is empty','보관함이 비어 있습니다')+'</p>';
       if(!state.user) body+='<button id="warehouseLogin">'+tr('登入以回收或寄送','Sign in to recycle or ship','회수 또는 배송하려면 로그인하세요')+'</button>';
     }
     if(tab==='orders') {
-      body=data.orders.map(order=>'<p>'+escape(order.name)+' · '+escape(order.country||'')+' · '+escape(order.created.slice(0,10))+' · '+tr('示範寄送申請','Demo shipping request','체험 배송 신청')+'</p>').join('')||'<p>'+tr('目前沒有寄送紀錄','No shipping requests yet','배송 신청 내역이 없습니다')+'</p>';
+      body=data.orders.map(order=>'<article class="reward-card"><strong>'+escape(order.name)+'</strong><small>'+escape(order.country||'')+' · '+escape(order.created.slice(0,10))+'</small><p>'+tr('示範寄送申請','Demo shipping request','체험 배송 신청')+'</p></article>').join('')||'<p class="reward-empty">'+tr('目前沒有寄送紀錄','No shipping requests yet','배송 신청 내역이 없습니다')+'</p>';
     }
     if(tab==='exchange') {
       body='<p>SP → RP · 1:1</p><form id="demoExchange"><label>SP <input name="amount" type="number" min="1" max="'+state.points+'" required></label><button>'+tr('轉換','Exchange','전환')+'</button></form>';
     }
-    show(sections.find(([id])=>id===tab)[1],'<div>'+sections.map(([id,label])=>'<button data-reward-tab="'+id+'" aria-pressed="'+(id===tab)+'">'+label+'</button>').join(' ')+
-      '</div><p>RP '+state.rp+' · Credits '+state.credits+' · SP '+state.points+'</p>'+body);
+    const balances=[['RP',state.rp],['Credits',state.credits],['SP',state.points]];
+    show(sections.find(([id])=>id===tab)[1],'<div class="reward-panel"><nav class="reward-nav" aria-label="'+tr('獎勵選單','Rewards navigation','보상 메뉴')+'">'+
+      sections.map(([id,label])=>'<button data-reward-tab="'+id+'" aria-current="'+(id===tab?'page':'false')+'">'+label+'</button>').join('')+
+      '</nav><dl class="reward-balances">'+balances.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+Number(value).toLocaleString()+'</dd></div>').join('')+
+      '</dl><section class="reward-body">'+body+'</section></div>');
     document.querySelectorAll('[data-reward-tab]').forEach(el=>el.onclick=()=>action(()=>open(el.dataset.rewardTab)));
     document.querySelectorAll('[data-buy]').forEach(el=>el.onclick=()=>action(()=>mutate(
       {action:'redeem',id:data.shop[el.dataset.buy].id,currency:el.dataset.pay},'warehouse')));
@@ -79,10 +109,10 @@ export function setupRewards({ $, tr, show, getState, setState, render, api, esc
   }
   function openItem(item, recycling) {
     const controls = !item.status && getState().user ?
-      '<p>'+Object.entries(recycling).map(([unit,value])=>'<button data-recycle="'+unit+'">'+tr('回收','Recycle','회수')+' '+value+' '+unit+'</button>').join(' ')+'</p>'+
+      '<div class="reward-buy">'+Object.entries(recycling).map(([unit,value])=>'<button data-recycle="'+unit+'">'+tr('回收','Recycle','회수')+' · '+value+' '+unit+'</button>').join('')+'</div>'+
       '<button id="requestShipping">'+tr('申請示範寄送','Request demo shipping','체험 배송 신청')+'</button>' : '';
-    show(item.prizeName,'<p>'+tr('倉庫獎品','Warehouse item','보관함 상품')+'</p>'+controls+
-      ' <button id="returnWarehouse">'+tr('回到倉庫','Back to warehouse','보관함으로 돌아가기')+'</button>');
+    show(item.prizeName,'<div class="reward-panel"><p>'+tr('倉庫獎品','Warehouse item','보관함 상품')+'</p>'+controls+
+      '<button id="returnWarehouse">'+tr('回到倉庫','Back to warehouse','보관함으로 돌아가기')+'</button></div>');
     $('#returnWarehouse').onclick=()=>action(()=>open());
     document.querySelectorAll('[data-recycle]').forEach(el=>el.onclick=()=>action(()=>mutate({action:'recycle',id:item.id,currency:el.dataset.recycle},'warehouse')));
     if($('#requestShipping')) $('#requestShipping').onclick=()=>shipping(item);
@@ -107,8 +137,8 @@ export function setupRewards({ $, tr, show, getState, setState, render, api, esc
       const state=getState();
       account.textContent=state.user?tr('帳戶','Account','계정'):tr('登入','Sign in','로그인');
       rewards.textContent=tr('獎勵','Rewards','보상');
+      walletLabel.textContent=tr('抓取幣別','Play with','플레이 통화');
       rp.textContent='RP '+(state.rp??0);
-      credits.textContent='Credits '+state.credits;
       rp.setAttribute('aria-pressed',String(currency==='RP'));
       credits.setAttribute('aria-pressed',String(currency==='Credits'));
       for(const el of [account,rewards,rp,credits]) el.disabled=busy;

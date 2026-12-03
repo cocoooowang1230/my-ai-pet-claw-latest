@@ -49,7 +49,7 @@ dialog{background:#211329;color:#fff;border-color:#765a82}dialog::backdrop{backg
 </main>
 <dialog id="settingsDialog"><div class="modal-head"><h2>測試設定</h2><button id="closeSettings" aria-label="關閉">×</button></div><div class="settings-content"><p>機台內只有 3D 驚喜球。下方設定模擬後台傳入的活動獎品；正式版可改為由 API 返回名稱與 PNG URL。</p><label class="upload-field"><span>獎品名稱</span><input id="prizeName" maxlength="60" value="活動限定獎品"></label><label class="upload-field"><span>獎品 PNG 圖片</span><input id="prizeUpload" type="file" accept="image/png,image/webp,image/jpeg"></label><div class="prize-preview"><img id="prizePreview" alt="獎品圖片預覽"><span id="prizePlaceholder">尚未上傳圖片</span></div><button id="savePrize" class="primary">套用獎品設定</button><button id="topup">加入 300 示範 credits</button><button id="testStrong">測試保夾：設為 140</button><button id="reset">重新開始示範</button></div></dialog>
 <style>#shipForm{display:grid;gap:10px}#shipForm label{display:grid;gap:4px}#shipForm input,#shipForm textarea{width:100%;padding:8px;border-radius:8px}#awardActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}</style>
-<dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="關閉">×</button></div><div id="modalContent"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="關閉">×</button></div><div id="modalContent"></div></dialog>
 <div id="toast" role="status"></div>
 <script>window.addEventListener('error',e=>{if(/module|import|three|cannon/i.test(String(e.message||'')))document.getElementById('fatal')?.classList.add('show')});window.addEventListener('unhandledrejection',()=>document.getElementById('fatal')?.classList.add('show'));</script>
 <script type="module">
