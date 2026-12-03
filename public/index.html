@@ -43,7 +43,7 @@ dialog{background:#211329;color:#fff;border-color:#765a82}dialog::backdrop{backg
       <div class="screen-column"><div class="screen-frame"><div class="screen-top"><span>CLAW CAM · <b id="force" class="force">SOFT · 一般爪力</b></span><span id="swingReadout">SWING 00%</span></div><div class="canvas-wrap"><canvas id="scene" aria-label="3D 驚喜球夾娃娃機"></canvas><div class="scene-shade"></div><span class="scene-hint">拖曳環視 · 滾輪縮放</span><div id="grabState" class="grab-state">抓到了！正在拉起</div><span id="target" class="scene-label">載入 3D 機台…</span><div id="fatal" class="fatal"><div><strong>3D 引擎載入失敗</strong><p>請確認網路連線後重新整理。</p></div></div></div></div><div class="views"><button class="active" data-view="front">正面</button><button data-view="left">左側</button><button data-view="right">右側</button><button data-view="top">俯視</button></div></div>
       <aside class="control-panel" aria-label="抓取控制區"><div class="guarantee"><div class="progress-head"><strong>保夾進度</strong><span id="progressText">0 / 150 credits</span></div><div class="track"><i id="progress"></i></div><small id="remaining">再花 150 credits，啟動持續強爪</small></div><div class="control-deck"><div class="stick-control"><div class="stick-surround"><span class="axis axis-up">▲</span><span class="axis axis-left">◀</span><div id="joystick" tabindex="0" role="group" aria-label="移動爪子"><div id="knob">✳</div></div><span class="axis axis-right">▶</span><span class="axis axis-down">▼</span></div><span class="control-caption">MOVE · WASD / 方向鍵</span></div><div class="deck-center">〰️<small>SWING<br>THE CLAW</small></div><div class="grab-control"><div class="button-well"><button id="drop">下爪</button></div><span id="cost">10 credits / 次</span></div></div></aside>
     </div>
-    <footer class="cabinet-footer"><span id="status">正在建立 3D 物理世界…</span><a href="/classic.html">經典版</a><button id="rules">玩法</button></footer>
+    <footer class="cabinet-footer"><span id="status">正在建立 3D 物理世界…</span><button id="rules">玩法</button></footer>
   </section>
   <aside class="side-notes"><div class="live"><span class="dot"></span>REAL-TIME PHYSICS</div><div class="feature"><strong>甩爪技巧</strong><p>向一側加速，再突然反向或放開搖桿。吊繩會像鐘擺一樣擺動；在正確時機按下爪，能碰到原本難抓的位置。</p></div><div class="feature"><strong>視覺與結果分離</strong><p>物理效果讓過程更真實；正式營運時，扣點和中獎結果仍應由伺服器驗證。</p></div></aside>
 </main>
@@ -98,7 +98,7 @@ const clawBodies=new Set([clawCoreBody,...tipBodies]);let touchedToys=new Set();
 world.addEventListener('beginContact',event=>{if(!busy||!['descend','close'].includes(phase))return;const other=clawBodies.has(event.bodyA)?event.bodyB:clawBodies.has(event.bodyB)?event.bodyA:null;if(!other)return;const toy=toys.find(t=>t.body===other);if(toy)touchedToys.add(toy)});
 Object.defineProperties(window,{state:{get:()=>state,set:v=>state=v},busy:{get:()=>busy},phase:{get:()=>phase},prongOpen:{get:()=>prongOpen},heldToy:{get:()=>held},deliveryToy:{get:()=>delivery?.toy||null},currentPlayState:{get:()=>currentPlay},touchedCount:{get:()=>touchedToys.size},toys:{get:()=>toys},pos:{get:()=>pos,set:v=>{pos.x=v.x;pos.z=v.z}}});
 function save(){updateUI()}
-function updateUI(){$('#balance').textContent=state.credits;$('#points').textContent=state.points||0;$('#collectionCount').textContent=state.awards.length;const limit=state.guaranteeCost||0,spent=state.roundSpend||0;$('#progressText').textContent=limit?spent+' / '+limit+' credits':tr('未啟用保夾','Guarantee off');$('#progress').style.width=limit?Math.min(100,spent/limit*100)+'%':'0%';$('#remaining').textContent=limit?tr('再花 '+Math.max(0,limit-spent)+' credits 保夾，中獎後歸零',Math.max(0,limit-spent)+' credits until guaranteed win'):tr('依活動 MISS 率抓取','Uses event miss rate');$('#force').textContent=tr('MYSTERY · 驚喜球','MYSTERY CAPSULE');$('#cost').textContent=tr('10 示範 credits / 次','10 demo credits / play');$('#drop').disabled=busy||state.credits<10;$('#drop').textContent=busy?tr('抓取中','Grabbing'):state.credits<10?tr('點數不足','No credits'):tr('下爪','Drop');$('#sound').textContent=soundOn?tr('音效：開','Sound on'):tr('音效：關','Sound off');$('#options').disabled=busy}
+function updateUI(){$('#balance').textContent=state.credits;$('#points').textContent=state.points||0;$('#collectionCount').textContent=state.awards.length;const limit=state.guaranteeCost||0,spent=state.roundSpend||0;$('#progressText').textContent=limit?spent+' / '+limit+' credits':tr('未啟用保夾','Guarantee off');$('#progress').style.width=limit?Math.min(100,spent/limit*100)+'%':'0%';$('#remaining').textContent=limit?tr('再花 '+Math.max(0,limit-spent)+' credits 保夾，中獎後歸零',Math.max(0,limit-spent)+' credits until guaranteed win','보장까지 '+Math.max(0,limit-spent)+' 크레딧'):tr('依活動 MISS 率抓取','Uses event miss rate');$('#force').textContent=tr('MYSTERY · 驚喜球','MYSTERY CAPSULE');$('#cost').textContent=tr('10 示範 credits / 次','10 demo credits / play');$('#drop').disabled=busy||state.credits<10;$('#drop').textContent=busy?tr('抓取中','Grabbing'):state.credits<10?tr('點數不足','No credits'):tr('下爪','Drop');$('#sound').textContent=soundOn?tr('音效：開','Sound on'):tr('音效：關','Sound off');$('#options').disabled=busy}
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3300)}
 let grabStateTimer;function showGrabState(text,kind='hit',duration=0){const el=$('#grabState');clearTimeout(grabStateTimer);el.textContent=text;el.classList.toggle('miss',kind==='miss');el.classList.add('show');if(duration)grabStateTimer=setTimeout(()=>el.classList.remove('show'),duration)}function hideGrabState(){clearTimeout(grabStateTimer);$('#grabState').classList.remove('show','miss')}
 function beep(win=false){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.setValueAtTime(win?700:260,audio.currentTime);o.frequency.exponentialRampToValueAtTime(win?1200:140,audio.currentTime+.18);g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);o.start();o.stop(audio.currentTime+.26)}catch{}}
@@ -106,21 +106,41 @@ const modal=$('#modal'),settingsDialog=$('#settingsDialog');function show(title,
 function refreshPrizePreview(){const img=$('#prizePreview'),placeholder=$('#prizePlaceholder');img.src=pendingPrizeImage||'';img.classList.toggle('has-image',!!pendingPrizeImage);placeholder.hidden=!!pendingPrizeImage}
 function prizeMarkup(award){const image=award?.prizeImage||'',name=award?.prizeName||'活動限定獎品',safeImage=/^(data:image\/(?:png|jpeg|webp);base64,|https?:\/\/)/i.test(image)?esc(image):'';return safeImage?'<img src="'+safeImage+'" alt="'+esc(name)+'">':'<span class="capsule-icon" aria-hidden="true">\ud83c\udf81</span>'}
 let language=sessionStorage.getItem('petclaw-language')||'zh-Hant';
-const tr=(zh,en)=>language==='en'?en:zh;
-const langButton=document.createElement('button');
-langButton.type='button';
+const korean={
+  'Admin':'관리', 'How to play':'게임 방법', 'Classic':'클래식',
+  'Front':'정면', 'Top':'위', 'Left':'왼쪽', 'Right':'오른쪽', 'Bottom':'아래',
+  'Collection ':'보관함 ', 'My collection':'내 보관함', 'Drop':'집기',
+  'Grabbing':'집는 중', 'No credits':'크레딧 부족', 'Sound on':'소리 켜짐',
+  'Sound off':'소리 꺼짐', 'Guarantee off':'보장 꺼짐', 'Free retry':'무료 재도전',
+  'MYSTERY CAPSULE':'깜짝 캡슐', '10 demo credits / play':'1회당 체험 크레딧 10개',
+  'Uses event miss rate':'이벤트 실패율 적용', 'Prize details':'상품 상세',
+  'Capsule opened':'캡슐 개봉', 'Event prize':'이벤트 상품',
+  'Demo claim completed':'수령 체험 완료', 'Added to your collection':'보관함에 추가했습니다',
+  'Try prize claim and shipping':'상품 수령 및 배송 체험', 'View collection':'보관함 보기',
+  'Demo prize claim and shipping':'상품 수령 및 배송 체험',
+  'Use sample details. This form does not save or send them.':'테스트 정보를 입력하세요. 입력 내용은 저장하거나 전송하지 않습니다.',
+  'Recipient':'받는 사람', 'Phone':'전화번호', 'Delivery address':'배송 주소',
+  'Complete demo claim':'수령 체험 완료하기', 'Back to prize':'상품으로 돌아가기',
+  'Form cleared. This demo did not create a shipment.':'입력 내용을 지웠습니다. 실제 배송은 요청되지 않았습니다.',
+  'Back to collection':'보관함으로 돌아가기', 'No prizes yet. Try grabbing a capsule.':'아직 상품이 없습니다. 캡슐을 집어 보세요.',
+  'View prize and claim':'상품 보기 및 수령', 'Drag to orbit · Scroll to zoom':'드래그로 회전 · 스크롤로 확대/축소'
+};
+const tr=(zh,en,ko)=>language==='ko'?(ko??korean[en]??en):language==='en'?en:zh;
+const langButton=document.createElement('select');
+langButton.setAttribute('aria-label','Language / 語言 / 언어');
+langButton.innerHTML='<option value="zh-Hant">繁中</option><option value="en">EN</option><option value="ko">한국어</option>';
+langButton.style.cssText='max-width:5rem;padding:4px;background:#261735;color:#fff;border:1px solid #81638e;border-radius:7px';
 document.querySelector('.utility').prepend(langButton);
 const staticLabels={
   '#options':['後台','Admin'], '#rules':['玩法','How to play'],
   '.scene-hint':['拖曳環視 · 滾輪縮放','Drag to orbit · Scroll to zoom'],
-  'a[href="/classic.html"]':['經典版','Classic'],
   '[data-view="front"]':['正面','Front'], '[data-view="top"]':['俯視','Top'],
   '[data-view="left"]':['左側','Left'], '[data-view="right"]':['右側','Right'],
-  '[data-view="bottom"]':['底部','Bottom']
+  '.scene-hint':['拖曳環視 · 滾輪縮放','Drag to orbit · Scroll to zoom']
 };
 function applyLanguage(){
   document.documentElement.lang=language;
-  langButton.textContent=tr('EN','中文');
+  langButton.value=language;
   for(const [selector,labels] of Object.entries(staticLabels)){
     const element=$(selector);
     if(element) element.textContent=tr(...labels);
@@ -129,8 +149,8 @@ function applyLanguage(){
   $('#collection').replaceChildren(tr('收藏 ','Collection '),counter);
   updateUI();
 }
-langButton.onclick=()=>{
-  language=tr('en','zh-Hant');
+langButton.onchange=()=>{
+  language=langButton.value;
   sessionStorage.setItem('petclaw-language',language);
   applyLanguage();
 };
@@ -177,7 +197,7 @@ $('#reset').onclick=()=>{state=fresh();save();makePile();settingsDialog.close();
 $('#rules').onclick=()=>show('驚喜球玩法','<ol class="rules"><li>用右側搖桿、方向鍵或 WASD 移動爪子，空白鍵或下爪開始。</li><li>每次扣除 10 示範 credits，伺服器依後台 MISS 率決定是否半途鬆爪，成功後再依獎品權重抽獎；累積消費達保夾門檻時，當次必定成功，中獎後歸零。</li><li>中獎時抓起附近驚喜球並送到出口，開球顯示獎品圖片；未中獎會中途鬆爪。</li><li>獎品加入收藏，重新整理仍會保留。活動機率與庫存由後台管理。</li></ol>');
 function openCollection(){
   show(tr('我的收藏','My collection'),'<p class="muted">'+
-    tr('已開出 '+state.awards.length+' 個獎品',state.awards.length+' prizes collected')+
+    tr('已開出 '+state.awards.length+' 個獎品',state.awards.length+' prizes collected','상품 '+state.awards.length+'개 획득')+
     '</p><div id="awardList" class="award-list"></div>');
   const list=$('#awardList');
   if(!state.awards.length){
