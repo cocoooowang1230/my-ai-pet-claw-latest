@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const demoVersion = createHash('sha256').update(fs.readFileSync('demo.mjs')).digest('hex').slice(0, 12);
-const demoImport = `import { demoFetch as fetch } from './demo.mjs?v=${demoVersion}';`;
+const demoImport = `import { demoFetch } from './demo.mjs?v=${demoVersion}';\nconst fetch = demoFetch;`;
 
 const source = fs.readFileSync('public/index.html', 'utf8');
 const marker = '<script type="module">';
@@ -9,12 +9,14 @@ if (!source.includes(marker)) throw new Error('Game module entry point missing')
 
 const page = source
   .replace(marker, `${marker}
-${demoImport}`)
+${demoImport}
+import { setupRewards } from './demo-rewards.mjs';`)
   .replace('驚喜球機已連線 · 每次 10 示範 credits', '展示模式 · 每次 10 示範 credits · 進度僅保留在此分頁');
 
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', page);
 fs.copyFileSync('demo.mjs', 'dist/demo.mjs');
+fs.copyFileSync('demo-rewards.mjs', 'dist/demo-rewards.mjs');
 fs.copyFileSync('public/classic.html', 'dist/classic.html');
 
 const admin = fs.readFileSync('public/admin.html', 'utf8')
