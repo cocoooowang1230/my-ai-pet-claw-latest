@@ -48,6 +48,7 @@ dialog{background:#211329;color:#fff;border-color:#765a82}dialog::backdrop{backg
   <aside class="side-notes"><div class="live"><span class="dot"></span>REAL-TIME PHYSICS</div><div class="feature"><strong>甩爪技巧</strong><p>向一側加速，再突然反向或放開搖桿。吊繩會像鐘擺一樣擺動；在正確時機按下爪，能碰到原本難抓的位置。</p></div><div class="feature"><strong>視覺與結果分離</strong><p>物理效果讓過程更真實；正式營運時，扣點和中獎結果仍應由伺服器驗證。</p></div></aside>
 </main>
 <dialog id="settingsDialog"><div class="modal-head"><h2>測試設定</h2><button id="closeSettings" aria-label="關閉">×</button></div><div class="settings-content"><p>機台內只有 3D 驚喜球。下方設定模擬後台傳入的活動獎品；正式版可改為由 API 返回名稱與 PNG URL。</p><label class="upload-field"><span>獎品名稱</span><input id="prizeName" maxlength="60" value="活動限定獎品"></label><label class="upload-field"><span>獎品 PNG 圖片</span><input id="prizeUpload" type="file" accept="image/png,image/webp,image/jpeg"></label><div class="prize-preview"><img id="prizePreview" alt="獎品圖片預覽"><span id="prizePlaceholder">尚未上傳圖片</span></div><button id="savePrize" class="primary">套用獎品設定</button><button id="topup">加入 300 示範 credits</button><button id="testStrong">測試保夾：設為 140</button><button id="reset">重新開始示範</button></div></dialog>
+<style>#shipForm{display:grid;gap:10px}#shipForm label{display:grid;gap:4px}#shipForm input,#shipForm textarea{width:100%;padding:8px;border-radius:8px}#awardActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}</style>
 <dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="關閉">×</button></div><div id="modalContent"></div></dialog>
 <div id="toast" role="status"></div>
 <script>window.addEventListener('error',e=>{if(/module|import|three|cannon/i.test(String(e.message||'')))document.getElementById('fatal')?.classList.add('show')});window.addEventListener('unhandledrejection',()=>document.getElementById('fatal')?.classList.add('show'));</script>
@@ -97,22 +98,103 @@ const clawBodies=new Set([clawCoreBody,...tipBodies]);let touchedToys=new Set();
 world.addEventListener('beginContact',event=>{if(!busy||!['descend','close'].includes(phase))return;const other=clawBodies.has(event.bodyA)?event.bodyB:clawBodies.has(event.bodyB)?event.bodyA:null;if(!other)return;const toy=toys.find(t=>t.body===other);if(toy)touchedToys.add(toy)});
 Object.defineProperties(window,{state:{get:()=>state,set:v=>state=v},busy:{get:()=>busy},phase:{get:()=>phase},prongOpen:{get:()=>prongOpen},heldToy:{get:()=>held},deliveryToy:{get:()=>delivery?.toy||null},currentPlayState:{get:()=>currentPlay},touchedCount:{get:()=>touchedToys.size},toys:{get:()=>toys},pos:{get:()=>pos,set:v=>{pos.x=v.x;pos.z=v.z}}});
 function save(){updateUI()}
-function updateUI(){$('#balance').textContent=state.credits;$('#points').textContent=state.points||0;$('#collectionCount').textContent=state.awards.length;const limit=state.guaranteeCost||0,spent=state.roundSpend||0;$('#progressText').textContent=limit?spent+' / '+limit+' credits':'未啟用保夾';$('#progress').style.width=limit?Math.min(100,spent/limit*100)+'%':'0%';$('#remaining').textContent=limit?'再花 '+Math.max(0,limit-spent)+' credits 保夾，中獎後歸零':'依活動 MISS 率抓取';$('#force').textContent='MYSTERY · 驚喜球';$('#cost').textContent='10 示範 credits / 次';$('#drop').disabled=busy||state.credits<10;$('#drop').textContent=busy?'抓取中':state.credits<10?'點數不足':'下爪';$('#options').disabled=busy}
+function updateUI(){$('#balance').textContent=state.credits;$('#points').textContent=state.points||0;$('#collectionCount').textContent=state.awards.length;const limit=state.guaranteeCost||0,spent=state.roundSpend||0;$('#progressText').textContent=limit?spent+' / '+limit+' credits':tr('未啟用保夾','Guarantee off');$('#progress').style.width=limit?Math.min(100,spent/limit*100)+'%':'0%';$('#remaining').textContent=limit?tr('再花 '+Math.max(0,limit-spent)+' credits 保夾，中獎後歸零',Math.max(0,limit-spent)+' credits until guaranteed win'):tr('依活動 MISS 率抓取','Uses event miss rate');$('#force').textContent=tr('MYSTERY · 驚喜球','MYSTERY CAPSULE');$('#cost').textContent=tr('10 示範 credits / 次','10 demo credits / play');$('#drop').disabled=busy||state.credits<10;$('#drop').textContent=busy?tr('抓取中','Grabbing'):state.credits<10?tr('點數不足','No credits'):tr('下爪','Drop');$('#sound').textContent=soundOn?tr('音效：開','Sound on'):tr('音效：關','Sound off');$('#options').disabled=busy}
 let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3300)}
 let grabStateTimer;function showGrabState(text,kind='hit',duration=0){const el=$('#grabState');clearTimeout(grabStateTimer);el.textContent=text;el.classList.toggle('miss',kind==='miss');el.classList.add('show');if(duration)grabStateTimer=setTimeout(()=>el.classList.remove('show'),duration)}function hideGrabState(){clearTimeout(grabStateTimer);$('#grabState').classList.remove('show','miss')}
 function beep(win=false){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.setValueAtTime(win?700:260,audio.currentTime);o.frequency.exponentialRampToValueAtTime(win?1200:140,audio.currentTime+.18);g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);o.start();o.stop(audio.currentTime+.26)}catch{}}
 const modal=$('#modal'),settingsDialog=$('#settingsDialog');function show(title,html){if(settingsDialog.open)settingsDialog.close();$('#modalTitle').textContent=title;$('#modalContent').innerHTML=html;if(!modal.open)modal.showModal()}
 function refreshPrizePreview(){const img=$('#prizePreview'),placeholder=$('#prizePlaceholder');img.src=pendingPrizeImage||'';img.classList.toggle('has-image',!!pendingPrizeImage);placeholder.hidden=!!pendingPrizeImage}
 function prizeMarkup(award){const image=award?.prizeImage||'',name=award?.prizeName||'活動限定獎品',safeImage=/^(data:image\/(?:png|jpeg|webp);base64,|https?:\/\/)/i.test(image)?esc(image):'';return safeImage?'<img src="'+safeImage+'" alt="'+esc(name)+'">':'<span class="capsule-icon" aria-hidden="true">\ud83c\udf81</span>'}
-function revealPrize(award){show('驚喜球開獎','<div class="prize-reveal"><p class="eyebrow">MYSTERY CAPSULE OPENED</p><div class="prize-art">'+prizeMarkup(award)+'</div><h2>'+esc(award.prizeName||'活動限定獎品')+'</h2><p class="muted">獎品由活動後台設定，機台內維持統一驚喜球。</p></div>')}
+let language=sessionStorage.getItem('petclaw-language')||'zh-Hant';
+const tr=(zh,en)=>language==='en'?en:zh;
+const langButton=document.createElement('button');
+langButton.type='button';
+document.querySelector('.utility').prepend(langButton);
+const staticLabels={
+  '#options':['後台','Admin'], '#rules':['玩法','How to play'],
+  '.scene-hint':['拖曳環視 · 滾輪縮放','Drag to orbit · Scroll to zoom'],
+  'a[href="/classic.html"]':['經典版','Classic'],
+  '[data-view="front"]':['正面','Front'], '[data-view="top"]':['俯視','Top'],
+  '[data-view="left"]':['左側','Left'], '[data-view="right"]':['右側','Right'],
+  '[data-view="bottom"]':['底部','Bottom']
+};
+function applyLanguage(){
+  document.documentElement.lang=language;
+  langButton.textContent=tr('EN','中文');
+  for(const [selector,labels] of Object.entries(staticLabels)){
+    const element=$(selector);
+    if(element) element.textContent=tr(...labels);
+  }
+  const counter=$('#collectionCount');
+  $('#collection').replaceChildren(tr('收藏 ','Collection '),counter);
+  updateUI();
+}
+langButton.onclick=()=>{
+  language=tr('en','zh-Hant');
+  sessionStorage.setItem('petclaw-language',language);
+  applyLanguage();
+};
+const claimKey='petclaw-demo-claims';
+const claimedIds=new Set(JSON.parse(sessionStorage.getItem(claimKey)||'[]'));
+function revealPrize(award, fromCollection=false){
+  const claimed=claimedIds.has(award.id);
+  show(fromCollection?tr('獎品詳情','Prize details'):tr('驚喜球開獎','Capsule opened'),
+    '<div class="prize-reveal"><div class="prize-art">'+prizeMarkup(award)+'</div><h2>'+
+    esc(award.prizeName||tr('活動限定獎品','Event prize'))+'</h2><p class="muted">'+
+    (claimed?tr('已完成示範領獎','Demo claim completed'):tr('已放入我的收藏','Added to your collection'))+
+    '</p></div><div id="awardActions">'+
+    (claimed?'':'<button id="claimPrize">'+tr('體驗領獎與寄送','Try prize claim and shipping')+'</button>')+
+    '<button id="backToCollection">'+tr('查看收藏','View collection')+'</button></div>');
+  $('#backToCollection').onclick=openCollection;
+  if(!claimed) $('#claimPrize').onclick=()=>openShipping(award);
+}
+function openShipping(award){
+  show(tr('示範領獎與寄送','Demo prize claim and shipping'),
+    '<p>'+tr('請使用測試資料。表單內容不會保存或送出。','Use sample details. This form does not save or send them.')+
+    '</p><form id="shipForm" autocomplete="off"><label>'+tr('收件人','Recipient')+
+    '<input required maxlength="40"></label><label>'+tr('聯絡電話','Phone')+
+    '<input required maxlength="30" type="tel"></label><label>'+tr('收件地址','Delivery address')+
+    '<textarea required maxlength="200"></textarea></label><button type="submit">'+
+    tr('完成示範領獎','Complete demo claim')+'</button><button type="button" id="backToPrize">'+
+    tr('返回獎品','Back to prize')+'</button></form>');
+  $('#backToPrize').onclick=()=>revealPrize(award,true);
+  $('#shipForm').onsubmit=event=>{
+    event.preventDefault();
+    claimedIds.add(award.id);
+    sessionStorage.setItem(claimKey,JSON.stringify([...claimedIds]));
+    show(tr('示範領獎完成','Demo claim completed'),
+      '<p>'+tr('表單已清除。這次體驗沒有建立寄送訂單。','Form cleared. This demo did not create a shipment.')+
+      '</p><button id="backToCollection">'+tr('回到收藏','Back to collection')+'</button>');
+    $('#backToCollection').onclick=openCollection;
+  };
+}
 $('#closeModal').onclick=()=>modal.close();$('#closeSettings').onclick=()=>settingsDialog.close();$('#options').onclick=()=>{if(!busy){$('#prizeName').value=prizeConfig.name;pendingPrizeImage=prizeConfig.image;refreshPrizePreview();settingsDialog.showModal()}};
-$('#sound').onclick=()=>{soundOn=!soundOn;$('#sound').textContent=soundOn?'音效：開':'音效：關';$('#sound').setAttribute('aria-pressed',soundOn);beep(true)};
+$('#sound').onclick=()=>{soundOn=!soundOn;updateUI();$('#sound').setAttribute('aria-pressed',soundOn);beep(true)};
 $('#prizeUpload').onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(!/^image\/(png|webp|jpeg)$/.test(file.type)){toast('請上傳 PNG、JPG 或 WebP 圖片');e.target.value='';return}if(file.size>2*1024*1024){toast('圖片請小於 2 MB');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{pendingPrizeImage=String(reader.result||'');refreshPrizePreview()};reader.readAsDataURL(file)};
 $('#savePrize').onclick=()=>{const name=$('#prizeName').value.trim()||'活動限定獎品';prizeConfig={name,image:pendingPrizeImage};try{localStorage.setItem(PRIZE_KEY,JSON.stringify(prizeConfig));settingsDialog.close();toast('已套用新的獎品設定')}catch{toast('圖片過大，無法儲存到瀏覽器')}};
 $('#topup').onclick=()=>{state.credits+=300;save();toast('已加入 300 示範 credits')};$('#testStrong').onclick=()=>{state.roundSpend=140;state.credits=Math.max(10,state.credits);save();settingsDialog.close();toast('下一次付費抓取將啟動強爪')};
 $('#reset').onclick=()=>{state=fresh();save();makePile();settingsDialog.close();toast('已重新開始')};
 $('#rules').onclick=()=>show('驚喜球玩法','<ol class="rules"><li>用右側搖桿、方向鍵或 WASD 移動爪子，空白鍵或下爪開始。</li><li>每次扣除 10 示範 credits，伺服器依後台 MISS 率決定是否半途鬆爪，成功後再依獎品權重抽獎；累積消費達保夾門檻時，當次必定成功，中獎後歸零。</li><li>中獎時抓起附近驚喜球並送到出口，開球顯示獎品圖片；未中獎會中途鬆爪。</li><li>獎品加入收藏，重新整理仍會保留。活動機率與庫存由後台管理。</li></ol>');
-$('#collection').onclick=()=>{show('我的獎品','<p class="muted">已開出 '+state.awards.length+' 個獎品</p><div id="awardList" class="award-list"></div>');const list=$('#awardList');if(!state.awards.length){list.innerHTML='<p>還沒有獎品，先去夾一顆驚喜球吧。</p>';return}state.awards.forEach(a=>{const normalized={...a,prizeName:a.prizeName||(a.type==='gold'?'金色積分券':'活動限定獎品'),prizeImage:a.prizeImage||''},b=document.createElement('button');b.className='award-card';b.innerHTML=prizeMarkup(normalized)+'<strong>'+esc(normalized.prizeName)+'</strong><span class="muted">驚喜球獎品</span>';list.append(b)})};
+function openCollection(){
+  show(tr('我的收藏','My collection'),'<p class="muted">'+
+    tr('已開出 '+state.awards.length+' 個獎品',state.awards.length+' prizes collected')+
+    '</p><div id="awardList" class="award-list"></div>');
+  const list=$('#awardList');
+  if(!state.awards.length){
+    list.textContent=tr('還沒有獎品，先去夾一顆驚喜球吧。','No prizes yet. Try grabbing a capsule.');
+    return;
+  }
+  for(const award of state.awards){
+    const card=document.createElement('button');
+    card.className='award-card';
+    card.innerHTML=prizeMarkup(award)+'<strong>'+esc(award.prizeName||tr('活動限定獎品','Event prize'))+
+      '</strong><span class="muted">'+(claimedIds.has(award.id)?tr('已完成示範領獎','Demo claim completed'):
+        tr('查看獎品與領獎','View prize and claim'))+'</span>';
+    card.onclick=()=>revealPrize(award,true);
+    list.append(card);
+  }
+}
+$('#collection').onclick=openCollection;
 function nearestAt(x,z,max=99){let best=null,dist=max;for(const t of toys){if(t.body.position.y<.18)continue;const d=Math.hypot(t.body.position.x-x,t.body.position.z-z);if(d<dist){dist=d;best=t}}return{toy:best,dist}}
 async function startDrop(){if(busy||modal.open||settingsDialog.open)return;busy=true;updateUI();releaseControls();keys.clear();$('#status').textContent='正在取得抽獎結果…';const requestId=pendingDrawId||(pendingDrawId=crypto.randomUUID());try{const r=await fetch('/api/draw',{method:'POST',headers:{'Content-Type':'application/json','X-Claw-Request':'1'},body:JSON.stringify({requestId})});const b=await r.json();if(!r.ok){pendingDrawId=null;throw Error(b.error)}pendingDrawId=null;state=b.state;currentPlay={cost:10,strong:!!JSON.parse(b.draw.config).guaranteed,serverDraw:b.draw};touchedToys.clear();hideGrabState();holdGlow.visible=false;holdLight.intensity=0;phase='descend';phaseTime=0;save();$('#status').textContent='爪子下落中 · 驚喜球抓取中';beep()}catch(e){busy=false;phase='idle';updateUI();toast(e.message||'連線失敗，請再試一次')}}
 $('#drop').onclick=startDrop;
@@ -155,7 +237,7 @@ canvas.onpointerdown=e=>{orbit={x:e.clientX,y:e.clientY,yaw:camYaw,pitch:camPitc
 const joy=$('#joystick'),knob=$('#knob');let joyActive=false;function stick(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dz=e.clientY-r.top-r.height/2,limit=Math.min(32,r.width*.28),n=Math.max(1,Math.hypot(dx,dz)/limit);move.x=dx/n/limit;move.z=dz/n/limit;knob.style.transform=`translate(${dx/n}px,${dz/n}px)`}joy.onpointerdown=e=>{if(busy)return;e.preventDefault();joyActive=true;joy.setPointerCapture(e.pointerId);stick(e)};joy.onpointermove=e=>{if(joyActive)stick(e)};function releaseControls(){joyActive=false;move.x=move.z=0;knob.style.transform=''}joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=releaseControls;
 window.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||modal.open||settingsDialog.open)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)){e.preventDefault();keys.add(k)}if(e.code==='Space'){e.preventDefault();if(!e.repeat)startDrop()}});window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>{keys.clear();releaseControls()});
 function frame(now){const dt=Math.min((now-last)/1000,.033);last=now;updateGame(dt);updateClaw();accumulator+=dt;while(accumulator>=1/60){world.step(1/60);accumulator-=1/60}syncToys();renderer.render(scene,camera);requestAnimationFrame(frame)}
-updateUI();$('#options').textContent='後台';$('#options').onclick=()=>location.href='/admin';$('#collection').disabled=true;$('#drop').disabled=true;fetch('/api/player').then(async r=>{if(!r.ok)throw Error('讀取帳戶失敗');state=await r.json();updateUI();$('#collection').disabled=false;$('#status').textContent='驚喜球機已連線 · 每次 10 示範 credits'}).catch(e=>{$('#status').textContent='請由後端伺服器啟動遊戲';$('#drop').disabled=true;toast(e.message)});requestAnimationFrame(frame);
+applyLanguage();$('#options').onclick=()=>location.href='/admin';$('#collection').disabled=true;$('#drop').disabled=true;fetch('/api/player').then(async r=>{if(!r.ok)throw Error('讀取帳戶失敗');state=await r.json();updateUI();$('#collection').disabled=false;$('#status').textContent='驚喜球機已連線 · 每次 10 示範 credits'}).catch(e=>{$('#status').textContent='請由後端伺服器啟動遊戲';$('#drop').disabled=true;toast(e.message)});requestAnimationFrame(frame);
 </script>
 </body>
 </html>
