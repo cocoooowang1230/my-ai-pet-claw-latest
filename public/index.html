@@ -43,7 +43,7 @@ dialog{background:#211329;color:#fff;border-color:#765a82}dialog::backdrop{backg
       <div class="screen-column"><div class="screen-frame"><div class="screen-top"><span>CLAW CAM · <b id="force" class="force">SOFT · 一般爪力</b></span><span id="swingReadout">SWING 00%</span></div><div class="canvas-wrap"><canvas id="scene" aria-label="3D 驚喜球夾娃娃機"></canvas><div class="scene-shade"></div><span class="scene-hint">拖曳環視 · 滾輪縮放</span><div id="grabState" class="grab-state">抓到了！正在拉起</div><span id="target" class="scene-label">載入 3D 機台…</span><div id="fatal" class="fatal"><div><strong>3D 引擎載入失敗</strong><p>請確認網路連線後重新整理。</p></div></div></div></div><div class="views"><button class="active" data-view="front">正面</button><button data-view="left">左側</button><button data-view="right">右側</button><button data-view="top">俯視</button></div></div>
       <aside class="control-panel" aria-label="抓取控制區"><div class="guarantee"><div class="progress-head"><strong>保夾進度</strong><span id="progressText">0 / 150 credits</span></div><div class="track"><i id="progress"></i></div><small id="remaining">再花 150 credits，啟動持續強爪</small></div><div class="control-deck"><div class="stick-control"><div class="stick-surround"><span class="axis axis-up">▲</span><span class="axis axis-left">◀</span><div id="joystick" tabindex="0" role="group" aria-label="移動爪子"><div id="knob">✳</div></div><span class="axis axis-right">▶</span><span class="axis axis-down">▼</span></div><span class="control-caption">MOVE · WASD / 方向鍵</span></div><div class="deck-center">〰️<small>SWING<br>THE CLAW</small></div><div class="grab-control"><div class="button-well"><button id="drop">下爪</button></div><span id="cost">10 credits / 次</span></div></div></aside>
     </div>
-    <footer class="cabinet-footer"><span id="status">正在建立 3D 物理世界…</span><button id="rules">玩法</button></footer>
+    <footer class="cabinet-footer"><span id="status">正在建立 3D 物理世界…</span><a href="/classic.html">經典版</a><button id="rules">玩法</button></footer>
   </section>
   <aside class="side-notes"><div class="live"><span class="dot"></span>REAL-TIME PHYSICS</div><div class="feature"><strong>甩爪技巧</strong><p>向一側加速，再突然反向或放開搖桿。吊繩會像鐘擺一樣擺動；在正確時機按下爪，能碰到原本難抓的位置。</p></div><div class="feature"><strong>視覺與結果分離</strong><p>物理效果讓過程更真實；正式營運時，扣點和中獎結果仍應由伺服器驗證。</p></div></aside>
 </main>
@@ -84,7 +84,8 @@ staticBox([.07,.28,.47],[-1.88,.54,1.2]);staticBox([.07,.28,.47],[-.82,.54,1.2])
 const toyColors=[0xe5a77d,0xa8c9bd,0xc8afd8,0xf0cc75,0x9eb8dd,0xf0a5b7];let toys=[];
 function sphere(r,mat){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat);m.castShadow=true;m.receiveShadow=true;return m}
 function createBallVisual(color){const g=new THREE.Group(),lower=new THREE.MeshStandardMaterial({color,metalness:.08,roughness:.35}),upper=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.58,roughness:.05,transmission:.15});const a=sphere(.34,lower),b=sphere(.345,upper);b.material.side=THREE.DoubleSide;g.add(a,b);const band=new THREE.Mesh(new THREE.TorusGeometry(.34,.025,10,40),new THREE.MeshStandardMaterial({color:0xf4eee2,roughness:.3}));band.rotation.x=Math.PI/2;g.add(band);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
-function randomSpot(i){const layer=Math.floor(i/8);let x,z;do{x=-1.45+Math.random()*2.9;z=-1.15+Math.random()*2.25}while(x<-.55&&z>.45);return{x,y:.52+layer*.62+Math.random()*.18,z}}
+function nearPrizeOutlet(x,z){return x<-.48&&z>.38}
+function randomSpot(i){const layer=Math.floor(i/8);let x,z;do{x=-1.45+Math.random()*2.9;z=-1.15+Math.random()*2.25}while(nearPrizeOutlet(x,z));return{x,y:.52+layer*.62+Math.random()*.18,z}}
 function addToy(i){const p=randomSpot(i),color=toyColors[i%toyColors.length],visual=createBallVisual(color);visual.position.set(p.x,p.y,p.z);root.add(visual);const body=new CANNON.Body({mass:.65,material:matToy,linearDamping:.12,angularDamping:.18,sleepSpeedLimit:.08,sleepTimeLimit:1.2});body.addShape(new CANNON.Sphere(.34));body.position.set(p.x,p.y,p.z);body.quaternion.setFromEuler(Math.random()*.2,Math.random()*Math.PI,Math.random()*.2);body.collisionFilterGroup=1;body.collisionFilterMask=3;world.addBody(body);const toy={id:crypto.randomUUID?.()||Date.now()+'-'+i,body,visual,gold:false,kind:'capsule',radius:.34,get x(){return this.body.position.x},get z(){return this.body.position.z}};toys.push(toy);return toy}
 function clearToys(){for(const t of toys){world.removeBody(t.body);root.remove(t.visual)}toys=[]}function makePile(){clearToys();for(let i=0;i<20;i++)addToy(i);return toys}
 makePile();
@@ -130,7 +131,22 @@ function updateClaw(){railZ.position.z=pos.z;railX.position.set(pos.x,4.27,pos.z
  prongs.forEach((p,i)=>{const q=i*Math.PI*2/3,radial=new THREE.Vector3(Math.cos(q),0,Math.sin(q)),joint=radial.clone().multiplyScalar(.18).add(new THREE.Vector3(0,-.08,0)),tip=radial.clone().multiplyScalar(.23+.35*prongOpen).add(new THREE.Vector3(0,-.62,0)),elbow=radial.clone().multiplyScalar(.34+.12*prongOpen).add(new THREE.Vector3(0,-.35,0));segment(p.upper,joint,elbow);segment(p.lower,elbow,tip);tipBodies[i].position.set(core.x+tip.x,core.y+tip.y,core.z+tip.z);tipBodies[i].aabbNeedsUpdate=true});
  if(held){held.body.position.set(core.x+heldOffset.x,core.y+heldOffset.y,core.z+heldOffset.z);held.body.quaternion.setFromEuler(0,performance.now()/900,0);held.body.aabbNeedsUpdate=true}
  const swingPct=Math.round(clamp(Math.hypot(swing.x,swing.z)/.55,0,1)*100);$('#swingReadout').textContent='SWING '+String(swingPct).padStart(2,'0')+'%';const near=nearestAt(core.x,core.z,.8);if(!busy){$('#target').textContent=near.toy?'距離最近：驚喜球 · '+(near.dist<.45?'可以下爪':'再靠近一點'):'移動爪子尋找驚喜球';$('#target').classList.toggle('locked',!!near.toy&&near.dist<.45)}}
-function syncToys(){for(const t of toys){t.visual.position.copy(t.body.position);t.visual.quaternion.copy(t.body.quaternion);if(t!==delivery?.toy&&t.body.position.y<-.8){const p=randomSpot(0);t.body.position.set(p.x,2.6,p.z);t.body.velocity.setZero();t.body.angularVelocity.setZero()}}}
+function syncToys(){
+  for(const toy of toys){
+    const body=toy.body;
+    if(body.type===CANNON.Body.DYNAMIC &&
+      (body.position.y<-.8 || (body.position.y<1.2 && nearPrizeOutlet(body.position.x,body.position.z)))){
+      const spot=randomSpot(0);
+      body.position.set(spot.x,2.6,spot.z);
+      body.velocity.setZero();
+      body.angularVelocity.setZero();
+      body.aabbNeedsUpdate=true;
+      body.wakeUp();
+    }
+    toy.visual.position.copy(body.position);
+    toy.visual.quaternion.copy(body.quaternion);
+  }
+}
 function updateCamera(){const target=new THREE.Vector3(0,1.85,0),cp=Math.cos(camPitch);camera.position.set(target.x+Math.sin(camYaw)*cp*camDist,target.y+Math.sin(camPitch)*camDist,target.z+Math.cos(camYaw)*cp*camDist);camera.lookAt(target)}
 function resize(){const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);updateCamera();resize();

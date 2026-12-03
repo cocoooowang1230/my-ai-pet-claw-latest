@@ -15,6 +15,7 @@ ${demoImport}`)
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', page);
 fs.copyFileSync('demo.mjs', 'dist/demo.mjs');
+fs.copyFileSync('public/classic.html', 'dist/classic.html');
 
 const admin = fs.readFileSync('public/admin.html', 'utf8')
   .replace('<h1>PetClaw 驚喜球後台</h1>', '<h1>PetClaw 展示後台</h1><p>免登入。設定與紀錄僅保留在此分頁，關閉分頁後重置。</p>')

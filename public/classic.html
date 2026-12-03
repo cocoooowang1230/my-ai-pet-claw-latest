@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f2e7d6"><title>My AI Pet · Pocket Claw</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&amp;family=Noto+Sans+TC:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"><style>
+:root{--paper:#fbf6ec;--shell:#f2e7d6;--ink:#211a12;--muted:#827563;--accent:#ee9a28;--accent-dark:#a56519;--line:#d6c6ac;--screen:#f2e6d0;--sage:#ccb68b;--white:#fffaf1;--green:#e5c985}
+*{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;color:var(--ink);background:radial-gradient(#aaa79630 .8px,transparent .8px) 0 0/12px 12px,var(--paper);font:14px/1.5 "Hanken Grotesk","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--white);padding:10px 14px;border-radius:8px;touch-action:manipulation;transition:background .16s,transform .16s}button:hover:enabled{background:#f0e4d4}button:active:enabled{transform:translateY(2px)}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,#joystick:focus-visible{outline:3px solid var(--accent);outline-offset:4px}a{color:inherit;text-decoration:none}h1,h2,p{margin:0}.eyebrow,.edition,.control-caption,.keyboard-hint,.file-top,.file-bottom small,.beta{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:1.4px}.muted{color:var(--muted)}.center{text-align:center}.wide{width:100%}.primary{background:var(--ink);color:var(--white);border-color:var(--ink);font-weight:700}.primary:hover:enabled{background:#424b3b}.eyebrow{font-size:10px;font-weight:700}
+.arcade-page{max-width:1480px;min-height:100svh;margin:auto;display:grid;grid-template-columns:minmax(220px,1fr) minmax(420px,620px) minmax(170px,.72fr);gap:clamp(22px,3vw,48px);align-items:center;padding:28px 40px}.intro{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:12px 0}.wordmark{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px;letter-spacing:-.6px;white-space:nowrap}.paw-mark{width:31px;height:31px;display:inline-grid;place-items:center;color:var(--white);background:var(--ink);border-radius:9px;font-size:24px;flex-shrink:0}.beta{font-size:8px;padding:4px 5px;background:var(--accent);border:1px solid var(--ink);margin-left:2px}.intro-copy h1{font-size:clamp(36px,4vw,66px);font-weight:850;line-height:1.16;letter-spacing:-3px;margin:20px 0}.intro-copy em{font-style:normal;color:var(--accent-dark)}.intro-copy p{font-size:13px;line-height:1.9;color:var(--muted)}.pet-file{max-width:280px;border:1px solid var(--ink);background:var(--white);padding:12px;box-shadow:5px 5px 0 #dcd9cf;transform:rotate(-2deg)}.file-top{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);font-size:8px;padding-bottom:8px}.pet-portrait{height:136px;margin:12px 0;display:grid;place-items:center;background:radial-gradient(ellipse,#e8bb83 0, #f0dec0 42%,#f6edde 72%);overflow:hidden}.pet-portrait svg{width:135px;height:130px}.file-bottom{display:flex;align-items:center;justify-content:space-between}.file-bottom strong{display:block;font-size:15px}.file-bottom small{display:block;font-size:7px;margin-top:4px}.star-stamp{font-size:34px;color:var(--accent-dark)}.intro-bottom{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:9px ui-monospace,monospace;letter-spacing:1px}.intro-bottom>span:last-child{display:block;width:100%;color:var(--muted);margin-top:4px}.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#dda844;box-shadow:0 0 0 3px #dda84420;flex-shrink:0}
+.cabinet{height:clamp(650px,calc(100dvh - 56px),920px);min-width:0;background:linear-gradient(110deg,#fff5e6,#eadcc4);border:2px solid #584b38;border-radius:25px 25px 62px 25px;padding:18px 20px 13px;box-shadow:inset 0 2px 0 #fff,5px 8px 0 #c5b28d,12px 20px 40px #44422c18;display:grid;grid-template-rows:44px 39px 38px minmax(0,1fr) 64px 158px 25px;gap:8px;overflow:hidden;position:relative}
+.cabinet-header{display:flex;align-items:center;justify-content:space-between;gap:10px}.cabinet-brand{display:flex;align-items:center;gap:9px;font-size:19px;letter-spacing:-.7px;font-weight:900;line-height:1.15;white-space:nowrap}.cabinet-brand small{display:block;font:8px ui-monospace,monospace;letter-spacing:2px;margin-top:5px;color:var(--muted)}.cabinet-brand .paw-mark{background:var(--accent);color:var(--ink);border:1px solid #c48126;width:34px;height:34px}.utility{display:flex;align-items:center;gap:6px}.utility button{font-size:11px;min-height:34px;padding:6px 10px;background:#f9f5eb;border-color:#c6c2b5;box-shadow:0 2px 0 #c9c4b6}.utility #rules{font-weight:800;font-family:Georgia,serif;font-size:18px;min-width:34px;padding:0}.utility #options{font-size:22px;line-height:1;min-width:34px;padding:0}.utility b{font:10px ui-monospace,monospace;margin-left:4px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #d4c5aa;border-bottom:1px solid #d4c5aa;padding:5px 0}.credit-counter,.points-counter{display:flex;align-items:center;gap:6px}.credit-counter strong{font:800 23px ui-monospace,monospace;line-height:1}.credit-counter>span:last-of-type,.points-counter>span:last-child{font:10px ui-monospace,monospace;color:var(--muted)}.coin{font:bold 10px ui-monospace,monospace;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;border:1px solid #bc864b;background:#f0ce8c;box-shadow:inset 0 0 0 2px #e7b36c}.credit-counter button{font-size:17px;width:29px;height:27px;padding:0;margin-left:3px;border-radius:6px;background:var(--white)}.points-counter b{font:700 16px ui-monospace,monospace}.points-counter>span:first-child{color:var(--accent-dark)}
+.mode-row{display:flex;align-items:center;justify-content:space-between;gap:6px}.modes{display:flex;gap:4px;height:100%;padding:3px;border:1px solid #cabb9e;border-radius:9px;background:#dfd2ba}.modes button{font-size:11px;border:0;min-width:96px;padding:3px 13px;background:transparent;border-radius:5px}.modes button.active{background:var(--ink);color:var(--white);box-shadow:0 2px 2px #0002}.edition{font-size:8px;color:var(--muted)}
+.screen-frame{min-height:0;overflow:hidden;display:grid;grid-template-rows:28px minmax(0,1fr) 35px;background:#342c20;border:2px solid #211a12;border-radius:14px;padding:0 7px;box-shadow:inset 0 2px 4px #0005,0 1px 0 #fffc}.screen-top{display:flex;align-items:center;justify-content:space-between;color:#f3e5c8;font:8px ui-monospace,monospace;letter-spacing:.8px;gap:5px;white-space:nowrap}.screen-top>span:first-child{display:flex;align-items:center;gap:7px}.screen-top .live-dot{width:4px;height:4px}.screen-top #force{letter-spacing:0;color:#e7d5b4;font-size:9px}.screen-top #force.strong{color:#ffe199}.canvas-wrap{position:relative;min-height:0;border:1px solid #211a12;border-radius:5px;overflow:hidden;background:#eceadb}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}.scene-label{position:absolute;left:9px;bottom:8px;font-size:10px;padding:5px 9px;border-radius:5px;background:#fffaf0e8;color:#686956;pointer-events:none;border:1px solid #c9c6b480;max-width:calc(100% - 18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scene-label.locked{background:#f8ebcfee;border-color:#c29d56;color:#805a1d}.scene-hint{position:absolute;right:9px;top:8px;font:7px ui-monospace,monospace;letter-spacing:1px;color:#858a72;pointer-events:none}
+.views{display:flex;align-items:center;justify-content:space-between;gap:2px;color:#e7d5b4;min-width:0}.views>span{font:8px ui-monospace,monospace;letter-spacing:1px;padding:0 5px}.views button{background:transparent;color:#efdfc3;border:0;font-size:10px;padding:4px 10px;border-radius:5px;min-height:27px;white-space:nowrap}.views button:hover:enabled{background:#615239}.views button.active{background:#e6c994;color:#372717}
+.guarantee{padding:4px 2px 0;align-self:center;width:100%}.progress-head{display:flex;align-items:center;justify-content:space-between;font-size:10px;gap:5px}.progress-head strong{font-size:11px}.progress-head strong span{color:var(--accent-dark)}#progressText{font:10px ui-monospace,monospace;white-space:nowrap}.track{height:6px;background:#deceb1;border-radius:10px;overflow:hidden;margin:6px 0 4px;border:1px solid #c5b28d}.track>div{height:100%;background:var(--accent);border-radius:10px;width:0;transition:width .4s}#remaining{font-size:9px;color:#807156;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.control-deck{display:grid;grid-template-columns:1fr .65fr 1fr;align-items:center;gap:6px;border-top:1px solid #d2c1a4;padding-top:6px;touch-action:none;user-select:none;-webkit-user-select:none}.stick-control,.grab-control{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}.stick-surround{height:123px;width:143px;position:relative;display:grid;place-items:center}.axis{position:absolute;color:#8b7858;font-size:9px;line-height:1;pointer-events:none}.axis-up{top:0;left:calc(50% - 4px)}.axis-down{bottom:0;left:calc(50% - 4px)}.axis-left{left:4px;top:calc(50% - 4px)}.axis-right{right:4px;top:calc(50% - 4px)}
+#joystick{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#81705a 0 26%,#cabc9d 27% 44%,#e0d2b5 45% 66%,#b7a580 67% 69%,#eee0c6 70%);border:1px solid #aa9671;box-shadow:inset 0 3px 6px #252b2a25,0 1px 0 #fffb;touch-action:none;user-select:none}
+#knob{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#786144,#40311f 70%);border:1px solid #3d2d1b;box-shadow:0 6px 0 #2c2113,0 10px 10px #45331945,inset 0 2px 2px #ffffff30;pointer-events:none;color:#c1aa7e;font-size:23px}#knob span{opacity:.6}.control-caption{font-size:8px;margin-top:7px;font-weight:700;color:#78664a;letter-spacing:1px}.keyboard-hint{font-size:7px;color:var(--muted);letter-spacing:.6px}.deck-center{text-align:center;align-self:center;transform:rotate(-12deg);padding-top:6px}.speaker{display:flex;justify-content:center;gap:5px;margin:0 0 14px}.speaker i{display:block;width:4px;height:32px;background:#928164;border-radius:3px;box-shadow:1px 1px 0 #ffffffe0,inset 1px 1px 0 #67563b}.deck-center>span{font:7px/1.8 ui-monospace,monospace;letter-spacing:.6px;color:#897758}.button-well{border-radius:50%;background:#d5cbbb;border:1px solid #b9b1a0;padding:7px;box-shadow:inset 0 3px 5px #7a68572a}.grab-control #drop{width:89px;height:89px;padding:0;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffc568,#ec961f 80%);border:1px solid #b47421;color:#4c3012;box-shadow:0 6px 0 #a86a14,0 8px 7px #9a6d3030,inset 0 2px 1px #ffe3ac;font-size:21px;font-weight:850;letter-spacing:1px;line-height:1.2}.grab-control #drop:hover:enabled{background:#ffbd58}.grab-control #drop:active:enabled{transform:translateY(5px);box-shadow:0 1px 0 #a86a14,inset 0 2px 2px #b8873e}.grab-control #drop:disabled{font-size:14px;letter-spacing:0}.grab-control #cost{font:10px ui-monospace,"Microsoft JhengHei",sans-serif;margin-top:10px;color:#6c6658;white-space:nowrap}.grab-control>.keyboard-hint{margin-top:4px}.cabinet-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.cabinet-footer #status{font-size:9px;color:#777a6b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cabinet-footer button{font-size:9px;white-space:nowrap;padding:2px 7px;border:0;background:transparent;color:#796749;flex-shrink:0}
+.side-notes{display:flex;flex-direction:column;gap:30px;padding:12px 0}.note-card{border-top:2px solid var(--ink);padding-top:15px}.note-card h2{font-size:25px;line-height:1.45;margin:17px 0 22px;letter-spacing:-1px}.note-card ol{list-style:none;margin:0;padding:0;display:grid;gap:17px}.note-card li{display:flex;gap:12px;align-items:start}.note-card li>b{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:50%;width:25px;height:25px;display:grid;place-items:center;margin-top:2px}.note-card li>span{font-size:12px;font-weight:700}.note-card small{font-size:10px;font-weight:400;color:var(--muted)}.gold-note{position:relative;max-width:210px;border:1px solid #bba56b;background:#eee0ae;display:grid;grid-template-columns:75px 1fr;padding:15px 10px;gap:1px 8px;transform:rotate(3deg);box-shadow:3px 4px 0 #b3a47325}.gold-note>div{grid-row:1/4;align-self:center}.gold-note svg{width:75px}.gold-note>span{font-size:10px}.gold-note strong{font:700 30px ui-monospace,monospace;line-height:1.2}.gold-note small{font:7px ui-monospace,monospace;letter-spacing:.7px}.demo-note{font-size:9px;color:var(--muted);line-height:1.9}
+dialog{border:2px solid var(--ink);border-radius:18px;padding:24px;max-width:450px;width:calc(100% - 28px);color:var(--ink);background:var(--white);box-shadow:6px 8px 0 #363f2940;max-height:85dvh;overflow:auto}dialog::backdrop{background:#1b241966;backdrop-filter:blur(4px)}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.modal-head h2{font-size:18px;line-height:1.4}.modal-head button{width:34px;height:34px;flex-shrink:0;padding:0;border-radius:50%;font-size:23px}#modalContent>p{font-size:13px;margin:12px 0}#modalContent label{display:block;font-size:12px;margin-bottom:14px}#modalContent input,#modalContent textarea{display:block;width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;margin-top:5px;padding:10px;color:var(--ink);font-size:16px}.reward-art{width:170px;margin:5px auto 20px;animation:pop .6s ease}.reward-art svg{width:100%;display:block}.rules{padding-left:20px;font-size:12px;line-height:1.85}.rules li{margin:12px 0}.award-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:50dvh;overflow:auto}.award-card{display:flex;flex-direction:column;align-items:center;padding:12px 7px}.award-card svg{width:80px}.award-card span{font-size:11px}.award-card small{font-size:9px;color:var(--muted);margin-top:4px}.capsule-reveal{width:130px;height:130px;margin:22px auto;border-radius:50%;background:linear-gradient(#ebbd87 0 49%,#c29766 50%,#f7eee1 51%);display:grid;place-items:center;font-size:44px;color:#fff;box-shadow:inset -12px -10px 15px #604d3222;animation:float 2s ease-in-out infinite}.settings-content{display:grid;gap:15px;font-size:12px}.settings-content p{font-size:11px;line-height:1.8}.settings-content #reset{background:transparent}.noscript{position:fixed;top:0;left:0;width:100%;padding:15px;background:#fff2c6;z-index:100}
+#toast{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--white);border-radius:9px;padding:10px 17px;z-index:10;font-size:12px;box-shadow:0 6px 20px #0002;transition:.25s;max-width:calc(100% - 28px);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-8deg)}to{opacity:1;transform:scale(1)}}@keyframes float{50%{transform:translateY(-8px) rotate(5deg)}}
+@media(max-width:1180px){.arcade-page{grid-template-columns:minmax(200px,1fr) minmax(420px,580px);max-width:1000px;padding:22px 30px;gap:35px}.side-notes{display:none}.cabinet{height:clamp(650px,calc(100dvh - 44px),920px)}}
+@media(max-width:760px){html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}.arcade-page{display:block;width:100%;height:100%;height:100dvh;min-height:0;padding:0;margin:0;max-width:none}.intro,.side-notes{display:none}.cabinet{width:100%;height:100%;height:100dvh;min-height:0;max-width:600px;margin:auto;border-width:0;border-radius:0;box-shadow:inset 0 2px 0 #fff;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));grid-template-rows:43px 36px 34px minmax(0,1fr) 56px 145px 24px;gap:6px}.cabinet-brand{font-size:18px}.cabinet-brand small{font-size:7px;letter-spacing:1.5px}.screen-frame{grid-template-rows:26px minmax(0,1fr) 34px;border-radius:12px;padding:0 6px}.views button{min-height:29px;padding:4px 12px}.edition{font-size:7px}.keyboard-hint,.scene-hint{display:none}.control-deck{grid-template-columns:1fr .55fr 1fr;padding:3px 9px 0}.control-caption{margin-top:4px}.grab-control #drop{width:86px;height:86px}.grab-control #cost{font-size:10px}.stick-surround{height:119px;width:138px}.deck-center{padding-top:0}.cabinet-footer{padding:0 5px}#toast{bottom:calc(190px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 28px)}dialog{max-height:calc(100dvh - 32px)}}
+@media(max-width:760px) and (max-height:700px){.cabinet{grid-template-rows:38px 32px 30px minmax(0,1fr) 47px 122px 20px;gap:4px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}.cabinet-brand{font-size:16px}.cabinet-brand .paw-mark{width:29px;height:29px}.cabinet-brand small{margin-top:3px}.utility button{min-height:31px}.credit-counter strong{font-size:20px}.modes button{font-size:10px;min-width:90px}.guarantee{padding-top:0}.track{margin:4px 0 3px;height:5px}.stick-surround{width:120px;height:102px}#joystick{width:86px;height:86px}#knob{width:47px;height:47px}.grab-control #drop{width:72px;height:72px;font-size:19px}.grab-control #cost{margin-top:7px;font-size:9px}.button-well{padding:6px}.control-caption{font-size:7px;margin-top:3px}.speaker{gap:4px}.speaker i{height:25px;width:3px}.deck-center>span{font-size:6px}.screen-frame{grid-template-rows:23px minmax(0,1fr) 31px}.scene-label{font-size:9px;padding:3px 6px}.cabinet-footer #status,.cabinet-footer button{font-size:8px}}
+@media(max-width:360px){.cabinet{padding-left:9px;padding-right:9px}.cabinet-brand{font-size:15px;gap:6px}.utility{gap:4px}.utility button{padding:5px 7px;font-size:10px}.edition{display:none}.modes{width:100%}.modes button{flex:1}.views>span{display:none}.views button{padding:4px 12px}.control-deck{padding-left:0;padding-right:0;grid-template-columns:1fr .35fr 1fr}.deck-center>span{display:none}.progress-head strong{font-size:10px}}
+@media(orientation:landscape) and (max-height:520px){html,body{height:100%;overflow:hidden}.arcade-page{display:block;min-height:0;height:100dvh;padding:0;max-width:none}.intro,.side-notes{display:none}.cabinet{max-width:none;width:100%;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;padding:max(7px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr) 236px;grid-template-rows:38px 32px minmax(0,1fr) 22px;gap:6px 16px}.cabinet-header{grid-area:1/1/2/3}.hud{grid-area:2/2}.mode-row{grid-area:2/1}.screen-frame{grid-area:3/1/5/2}.guarantee{grid-area:3/2;align-self:start;padding-top:5px}.control-deck{grid-area:3/2;align-self:end;height:135px;grid-template-columns:1fr 1fr;border:0;padding:0}.deck-center{display:none}.cabinet-footer{grid-area:4/2;padding:0}.cabinet-brand small{display:none}.cabinet-brand{font-size:17px}.keyboard-hint,.scene-hint{display:none}.stick-surround{height:106px;width:122px}#joystick{width:88px;height:88px}#knob{width:48px;height:48px}.grab-control #drop{width:76px;height:76px}.grab-control #cost{font-size:8px;margin-top:8px}.control-caption{font-size:7px;margin-top:4px}.screen-frame{grid-template-rows:22px minmax(0,1fr) 30px}.scene-label{padding:3px 6px;font-size:9px}#toast{bottom:25px;max-width:90%}}
+@media(orientation:landscape) and (max-height:355px){.cabinet{grid-template-rows:29px 27px minmax(0,1fr) 18px;gap:4px 12px}.cabinet-brand{font-size:14px}.cabinet-brand .paw-mark{width:25px;height:25px}.utility button{min-height:26px;height:26px}.control-deck{height:107px}.guarantee #remaining{display:none}.track{margin-top:3px}.stick-surround{height:85px;width:102px}#joystick{width:70px;height:70px}#knob{width:40px;height:40px}.grab-control #drop{width:58px;height:58px;font-size:16px}.grab-control #cost{font-size:8px;margin-top:5px}.control-caption{margin-top:2px}.progress-head strong,#progressText{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Official My AI Pet artwork; the symbol remains as a fallback. */
+.paw-mark{position:relative;overflow:hidden}.brand-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pet-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}.pet-portrait{height:160px;background:#f4e8d3}
+
+.views button.active:hover:enabled{background:#e6c994;color:#372717}
+@media(max-width:760px) and (orientation:portrait) and (max-height:580px){
+.cabinet{grid-template-rows:30px 26px 26px minmax(0,1fr) 39px 100px 16px;gap:3px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
+.cabinet-brand{font-size:14px}.cabinet-brand .paw-mark{width:25px;height:25px}.cabinet-brand small{font-size:6px;margin-top:2px}.utility button{min-height:27px;height:27px}
+.credit-counter strong{font-size:18px}.credit-counter button{height:23px;width:26px}.modes{padding:2px}.modes button{font-size:9px}.progress-head strong,#progressText{font-size:9px}.track{margin:3px 0 2px}#remaining{font-size:8px}
+.control-deck{padding-top:1px}.stick-surround{height:90px;width:108px}#joystick{width:76px;height:76px}#knob{width:42px;height:42px}.control-caption{display:none}.grab-control #drop{width:64px;height:64px;font-size:17px}.grab-control #cost{font-size:8px;margin-top:5px}.button-well{padding:5px}.speaker{margin-bottom:8px}.speaker i{height:22px}
+}
+</style></head><body>
+<main class="arcade-page" id="play">
+<aside class="intro">
+<a class="wordmark" href="https://myaipet.ai/" target="_blank" rel="noopener"><span class="paw-mark" aria-hidden="true">✳<img class="brand-image" src="https://myaipet.ai/hero-mascot.jpg" alt="" onerror="this.hidden=true"></span> MY AI PET<span class="beta">PLAY</span></a>
+<div class="intro-copy"><span class="eyebrow">THE COMPANION ARCADE · № 001</span><h1>一爪，<br>遇見你的<br><em>小夥伴。</em></h1><p>一點手感，一點幸運。<br>把今天的可愛，帶回家。</p></div>
+<div class="pet-file"><div class="file-top"><span>COMPANION FILE</span><span>№ 001</span></div><div class="pet-portrait" id="previewPlush"></div><div class="file-bottom"><div><strong>Biscuit & friends</strong><small>MY AI PET · CLAW COLLECTION</small></div><span class="star-stamp" aria-hidden="true">✦</span></div></div>
+<div class="intro-bottom"><span class="live-dot"></span> SEASON 01 <span>可愛，正在補貨中。</span></div>
+</aside>
+<section class="cabinet" aria-label="My AI Pet 掌上夾娃娃機">
+<header class="cabinet-header"><div class="cabinet-brand"><span class="paw-mark" aria-hidden="true">✳<img class="brand-image" src="https://myaipet.ai/hero-mascot.jpg" alt="" onerror="this.hidden=true"></span><div>MY AI PET<small>POCKET CLAW · 01</small></div></div><div class="utility"><button id="rules" aria-label="玩法說明">?</button><button id="collection" aria-label="我的收藏">收藏 <b id="collectionCount">0</b></button><button id="options" aria-label="開啟遊戲設定">⋯</button></div></header>
+<div class="hud"><div class="credit-counter"><span class="coin" aria-hidden="true">C</span><strong id="balance">300</strong><span>credits</span><button id="topup" aria-label="加入 300 示範 credits">＋</button></div><div class="points-counter"><span aria-hidden="true">✦</span><b id="points">0</b><span>points</span></div></div>
+<div class="mode-row"><div class="modes" aria-label="獎品模式"><button data-mode="plush" class="active" aria-pressed="true">玩偶＋金券</button><button data-mode="balls" aria-pressed="false">驚喜球</button></div><span class="edition">SEASON 01</span></div>
+<div class="screen-frame"><div class="screen-top"><span><i class="live-dot"></i><span id="modeLabel">PET COLLECTION</span></span><span id="force">SOFT · 一般爪力</span></div><div class="canvas-wrap"><canvas id="scene" aria-label="娃娃機。拖曳畫面環視，使用機台下方搖桿移動爪子。">你的瀏覽器需要支援 Canvas 才能顯示機台。</canvas><div class="scene-label" id="target" aria-live="polite">移動光圈，對準獎品</div><span class="scene-hint">DRAG TO LOOK AROUND</span></div><div class="views" aria-label="觀看角度"><span>CAM</span><button data-view="front" aria-pressed="false">正面</button><button data-view="left" aria-pressed="false">左側</button><button data-view="right" aria-pressed="false">右側</button><button data-view="top" aria-pressed="false">俯視</button><button data-view="bottom" aria-pressed="false">仰視</button></div></div>
+<div class="guarantee"><div class="progress-head"><strong><span aria-hidden="true">✦</span> 150 強爪保夾</strong><span id="progressText">0 / 150 credits</span></div><div class="track"><div id="progress"></div></div><p id="remaining">再花 150 credits，啟動持續強爪</p></div>
+<div class="control-deck"><div class="stick-control"><div class="stick-surround"><span class="axis axis-up" aria-hidden="true">▲</span><span class="axis axis-left" aria-hidden="true">◀</span><div id="joystick" tabindex="0" role="group" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight W A S D" aria-label="拖曳搖桿，或使用方向鍵移動爪子"><div id="knob"><span aria-hidden="true">✳</span></div></div><span class="axis axis-right" aria-hidden="true">▶</span><span class="axis axis-down" aria-hidden="true">▼</span></div><span class="control-caption">MOVE<span class="keyboard-hint"> · WASD / ↑↓←→</span></span></div><div class="deck-center" aria-hidden="true"><div class="speaker"><i></i><i></i><i></i><i></i><i></i></div><span>PLAY A LITTLE.<br>LOVE A LOT.</span></div><div class="grab-control"><div class="button-well"><button id="drop">下爪</button></div><span id="cost">10 credits / 次</span><span class="keyboard-hint">SPACE TO GRAB</span></div></div>
+<div class="cabinet-footer"><span id="status" role="status">準備好，遇見你的 AI 夥伴</span><button id="sound" aria-pressed="false">音效：關</button></div>
+</section>
+<aside class="side-notes"><div class="note-card"><span class="eyebrow">HOW TO PLAY</span><h2>手感就位，<br>幸運到位。</h2><ol><li><b>01</b><span>撥動搖桿<br><small>把光圈移到獎品中心</small></span></li><li><b>02</b><span>按下爪<br><small>看看今天的幸運</small></span></li><li><b>03</b><span>收進收藏<br><small>跟新的小夥伴打招呼</small></span></li></ol></div><div class="gold-note"><div id="previewGold"></div><span>一點金色驚喜</span><strong>+500</strong><small>SEASON POINTS</small></div><p class="demo-note">試玩原型 · Credits 與獎品為示範。<br>遊戲進度保存在此瀏覽器。</p></aside>
+</main>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle"><div class="modal-head"><h2 id="settingsTitle">遊戲設定</h2><button id="closeSettings" aria-label="關閉設定">×</button></div><div class="settings-content"><p class="muted">示範模式 · 已玩 <b id="plays">0</b> 次。Credits、獎品與領獎皆為模擬，沒有實際收費或寄送。</p><button id="testStrong" class="wide">載入累計 140 credits 情境</button><button id="reset" class="wide">重新開始示範</button><p>保夾達標後，持續強爪並免費重抓；中獎後重新計算。</p><p id="storageNote"></p></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="關閉視窗">×</button></div><div id="modalContent"></div></dialog><div id="toast" role="status"></div><noscript><p class="noscript">請啟用 JavaScript 以操作遊戲。</p></noscript>
+<script>
+function resolvePlay(s,kind,roll,id,aligned){
+  const cost=s.roundSpend>=150?0:10;
+  if(s.credits<cost)return null;
+  const next=JSON.parse(JSON.stringify(s));
+  next.credits-=cost;next.plays++;next.roundSpend+=cost;
+  const strong=next.roundSpend>=150;
+  const won=aligned&&(strong||roll<0.1);
+  let award=null;
+  if(won){
+    award={id,type:kind,claimed:false};
+    next.awards.unshift(award);
+    if(kind==='gold')next.points+=500;
+    next.roundSpend=0;next.pending=id;
+  }
+  return {state:next,award,strong,cost,aligned};
+}
+
+const $=s=>document.querySelector(s);
+const KEY='my-ai-pad-claw-v2';
+const fresh=()=>({credits:300,plays:0,roundSpend:0,points:0,awards:[],pending:null});
+let state=fresh(), mode='plush', busy=false, anim=null, last=performance.now(), soundOn=false;
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Number.isSafeInteger(saved.credits)&&saved.credits>=0&&Number.isSafeInteger(saved.roundSpend)&&saved.roundSpend>=0&&Number.isSafeInteger(saved.plays)&&saved.plays>=0&&Number.isSafeInteger(saved.points)&&saved.points>=0&&Array.isArray(saved.awards)){state=saved;state.awards=state.awards.filter(a=>a&&typeof a.id==='string'&&['plush','gold'].includes(a.type));}}catch{}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{$('#storageNote').textContent='此瀏覽器無法儲存紀錄，關閉頁面後進度將消失。';}update();}
+function update(){
+ $('#balance').textContent=state.credits.toLocaleString();
+ $('#points').textContent=state.points.toLocaleString();
+ $('#collectionCount').textContent=state.awards.length;
+ const shownSpend=busy&&anim?anim.roundSpend:state.roundSpend;
+ const strong=busy&&anim?anim.strong:state.roundSpend>=150, cost=strong?0:10;
+ $('#progressText').textContent=strong?'強爪已啟動':Math.min(shownSpend,150)+' / 150 credits';
+ $('#progress').style.width=Math.min(shownSpend/150*100,100)+'%';
+ $('#remaining').textContent=strong?'持續強爪，直到成功夾中。':'再花 '+(150-shownSpend)+' credits，啟動持續強爪';
+ $('#force').textContent=strong?'STRONG · 強爪':'SOFT · 一般爪力';
+ $('#force').classList.toggle('strong',strong);
+ $('#cost').textContent=cost===0?'強爪免費重試':cost+' credits / 次';
+ $('#plays').textContent=state.plays;
+ $('#drop').disabled=busy||state.credits<cost;
+ document.querySelectorAll('[data-mode],#collection,#reset,#testStrong,#options').forEach(b=>b.disabled=busy);
+ $('#drop').textContent=busy?'抓取中':state.credits<cost?'點數不足':'下爪';
+}
+let toastTimer;function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3500);}
+let audio;function beep(win=false){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.setValueAtTime(win?660:240,audio.currentTime);o.frequency.exponentialRampToValueAtTime(win?1100:120,audio.currentTime+.16);g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.start();o.stop(audio.currentTime+.23);}catch{}}
+const mascot="<svg viewBox=\"0 0 160 150\" aria-hidden=\"true\"><ellipse cx=\"80\" cy=\"137\" rx=\"43\" ry=\"6\" fill=\"#463829\" opacity=\".12\"/><ellipse cx=\"119\" cy=\"99\" rx=\"16\" ry=\"23\" fill=\"#daa56d\"/><ellipse cx=\"80\" cy=\"101\" rx=\"36\" ry=\"31\" fill=\"#e3b37b\"/><ellipse cx=\"80\" cy=\"108\" rx=\"22\" ry=\"24\" fill=\"#fff1d6\"/><ellipse cx=\"52\" cy=\"132\" rx=\"17\" ry=\"9\" fill=\"#e3b37b\"/><ellipse cx=\"105\" cy=\"132\" rx=\"17\" ry=\"9\" fill=\"#e3b37b\"/><ellipse cx=\"39\" cy=\"95\" rx=\"12\" ry=\"22\" transform=\"rotate(18 39 95)\" fill=\"#e3b37b\"/><ellipse cx=\"118\" cy=\"95\" rx=\"12\" ry=\"22\" transform=\"rotate(-18 118 95)\" fill=\"#e3b37b\"/><ellipse cx=\"46\" cy=\"40\" rx=\"20\" ry=\"26\" fill=\"#e3b37b\"/><ellipse cx=\"114\" cy=\"40\" rx=\"20\" ry=\"26\" fill=\"#e3b37b\"/><ellipse cx=\"45\" cy=\"38\" rx=\"10\" ry=\"15\" fill=\"#bb855e\"/><ellipse cx=\"115\" cy=\"38\" rx=\"10\" ry=\"15\" fill=\"#bb855e\"/><ellipse cx=\"80\" cy=\"65\" rx=\"49\" ry=\"42\" fill=\"#e3b37b\"/><ellipse cx=\"62\" cy=\"60\" rx=\"24\" ry=\"27\" fill=\"#fff1d6\"/><ellipse cx=\"98\" cy=\"60\" rx=\"24\" ry=\"27\" fill=\"#fff1d6\"/><ellipse cx=\"80\" cy=\"80\" rx=\"34\" ry=\"21\" fill=\"#fff1d6\"/><ellipse cx=\"61\" cy=\"59\" rx=\"5\" ry=\"7\" fill=\"#3e3528\"/><ellipse cx=\"99\" cy=\"59\" rx=\"5\" ry=\"7\" fill=\"#3e3528\"/><circle cx=\"59\" cy=\"57\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"97\" cy=\"57\" r=\"1.7\" fill=\"#fff\"/><ellipse cx=\"48\" cy=\"75\" rx=\"8\" ry=\"4\" fill=\"#e9b5a5\"/><ellipse cx=\"111\" cy=\"75\" rx=\"8\" ry=\"4\" fill=\"#e9b5a5\"/><ellipse cx=\"80\" cy=\"73\" rx=\"7\" ry=\"5\" fill=\"#3e3528\"/><path d=\"M80 78v7q-8 7-14 0m14 0q8 7 14 0\" fill=\"none\" stroke=\"#3e3528\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>";
+const ticket='<svg viewBox="0 0 160 150" aria-hidden="true"><g transform="rotate(-12 80 75)"><rect x="19" y="36" width="122" height="80" rx="12" fill="#edc860"/><rect x="26" y="43" width="108" height="66" rx="8" fill="none" stroke="#fff3bf" stroke-width="2" stroke-dasharray="5 4"/><text x="80" y="75" font-size="26" font-weight="800" text-anchor="middle" fill="#775722">+500</text><text x="80" y="96" font-size="10" text-anchor="middle" fill="#775722">SEASON POINTS</text></g></svg>';
+$('#previewPlush').innerHTML='<img src="https://myaipet.ai/mascot-original.jpg" alt="Biscuit，My AI Pet 的博美犬夥伴" loading="lazy">';$('#previewPlush').querySelector('img').onerror=()=>{$('#previewPlush').innerHTML=mascot;};$('#previewGold').innerHTML=ticket;
+const dialog=$('#modal'),content=$('#modalContent'),settingsDialog=$('#settingsDialog');
+const modalOpen=()=>dialog.open||settingsDialog.open;
+$('#options').onclick=()=>{if(busy)return;keys.clear();release();settingsDialog.showModal();};
+$('#closeSettings').onclick=()=>settingsDialog.close();
+settingsDialog.addEventListener('close',()=>{keys.clear();release();});
+function show(title,html){settingsDialog.close();$('#modalTitle').textContent=title;content.innerHTML=html;if(!dialog.open)dialog.showModal();move.x=move.z=0;keys.clear();}
+$('#closeModal').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{content.replaceChildren();state.pending=null;save();});
+function awardScreen(a,capsule=false){
+ if(capsule){show('你的驚喜球到了！','<div class="capsule-reveal"><span>?</span></div><p class="center muted">打開它，看看今天遇見誰。</p><button class="primary wide" id="reveal">打開驚喜球</button>');$('#reveal').onclick=()=>awardScreen(a,false);return;}
+ show(a.type==='plush'?'新的 AI 夥伴，準備回家。':'金色的幸運，屬於你。','<div class="reward-art">'+(a.type==='plush'?mascot:ticket)+'</div><p class="center">'+(a.type==='plush'?'My AI Pet 原創玩偶':'500 Season Points 已加入示範帳戶')+'</p><p class="center muted">已放入「我的收藏」</p><button class="primary wide" id="awardAction">'+(a.type==='plush'&&!a.claimed?'體驗填寫領獎資料':'收進收藏')+'</button>');
+ $('#awardAction').onclick=()=>{if(a.type==='plush'&&!a.claimed)shipping(a);else dialog.close();};
+}
+function shipping(a){
+ show('讓 AI 夥伴找到你','<p class="muted">領獎流程示範。資料不會傳送或儲存，請使用測試資料。</p><form id="shipForm"><label>收件人<input name="recipient" required maxlength="40" placeholder="測試收件人" autocomplete="off"></label><label>聯絡電話<input name="phone" required maxlength="30" type="tel" placeholder="測試電話" autocomplete="off"></label><label>收件地址<textarea name="address" required maxlength="200" placeholder="測試地址" autocomplete="off"></textarea></label><button class="primary wide" type="submit">完成示範領獎</button></form>');
+ $('#shipForm').onsubmit=e=>{e.preventDefault();a.claimed=true;save();show('示範領獎完成','<div class="reward-art">'+mascot+'</div><p>表單資料已清除，沒有送出訂單或安排實際出貨。</p><button id="done" class="primary wide">回到遊戲</button>');$('#done').onclick=()=>dialog.close();};
+}
+$('#collection').onclick=()=>{show('我的收藏','<p class="muted">已獲得 '+state.awards.length+' 個獎品 · '+state.points+' season points</p><div id="awardList" class="award-list"></div>');if(!state.awards.length){$('#awardList').innerHTML='<p>第一個 AI 夥伴，正等著你帶回家。</p>';return;}state.awards.forEach(a=>{let b=document.createElement('button');b.className='award-card';b.innerHTML=(a.type==='plush'?mascot:ticket)+'<span>'+(a.type==='plush'?'My AI Pet 玩偶':'500 Season Points')+'</span><small>'+(a.type==='gold'?'積分已入帳':a.claimed?'領獎流程已體驗':'點擊體驗領獎')+'</small>';b.onclick=()=>awardScreen(a);$('#awardList').append(b);});};
+$('#rules').onclick=()=>show('玩法與示範設定','<ol class="rules"><li>每次下爪花 10 示範 credits。搖桿、方向鍵或 WASD 移動爪子，空白鍵或「下爪」開始。方向會跟著觀看角度變化。</li><li>拖曳機台畫面可以環視，滾輪縮放。請把爪子下方光圈移到獎品中心；沒有瞄準會抓空。</li><li>一般爪力：瞄準後有 10% 機率成功帶回獎品。獨立機率，10 次不代表必定中 1 次；抓空不會中獎。</li><li>本輪累計花到 150 credits，從達標那次起增強爪力，之後持續到成功夾中。強爪仍需要瞄準；不會自動選取或直接發獎。</li><li>達標後不再扣 credits，可以免費重試並持續強爪，直到成功夾中。獲得玩偶或金券後，累計歸零並恢復一般爪力，下一局重新扣 credits。</li><li>驚喜球可開出玩偶或金券；金券提供 500 示範 season points。切換展示模式不會清除保夾進度。</li><li>這是本機體驗版：Credits、積分、收藏皆為示範資料；沒有付款、兌換或實際出貨。領獎表單不會保存或傳送個人資料。玩偶造型為暫用示意。</li></ol>');
+$('#topup').onclick=()=>{if(state.credits<=1000000){state.credits+=300;save();toast('已加入 300 示範 credits');}};
+$('#sound').onclick=()=>{soundOn=!soundOn;$('#sound').textContent=soundOn?'音效：開':'音效：關';$('#sound').setAttribute('aria-pressed',String(soundOn));beep(true);};
+$('#testStrong').onclick=()=>{if(busy)return;settingsDialog.close();state.roundSpend=140;state.credits=Math.max(state.credits,10);save();toast('已載入累計 140 credits 的示範情境');};
+$('#reset').onclick=()=>{
+ if(busy)return;
+ show('重新開始示範？','<p>這會清除本機示範收藏、積分與保夾進度，並恢復 300 示範 credits。</p><button class="primary wide" id="resetConfirm">確認重新開始</button>');
+ $('#resetConfirm').onclick=()=>{state=fresh();save();dialog.close();toast('已重新開始');};
+};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(busy)return;mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});$('#modeLabel').textContent=mode==='plush'?'PET COLLECTION':'MYSTERY CAPSULES';toys=makePile();});
+const canvas=$('#scene'),ctx=canvas.getContext('2d');
+let W=1,H=1,DPR=1,angle=-.38,elevation=.2,distance=8.6,pos={x:0,z:0},move={x:0,z:0},keys=new Set(),orbit=null;
+const colors=['#dfb079','#efe0c5','#afbda0','#c8b5d4','#d49b7c'];
+function pilePosition(others){
+ let best=null,bestClearance=-1;
+ for(let attempt=0;attempt<64;attempt++){
+  const x=-1.27+Math.random()*2.54,z=-1.0+Math.random()*2;
+  if(x<-.87&&z>.67)continue;
+  const clearance=others.length?Math.min(...others.map(t=>Math.hypot(t.x-x,t.z-z))):1;
+  if(clearance>bestClearance){best={x,z};bestClearance=clearance;}
+  if(clearance>.41&&attempt>4)break;
+ }
+ return best||{x:.15,z:0};
+}
+function makePile(){
+ const pile=[];
+ for(let i=0;i<20;i++){
+  const p=pilePosition(pile),gold=i===3||i===11||i===18;
+  pile.push({...p,y:(mode==='balls'?.57:.59)+Math.random()*.13+(i%6===0?.14:0),rotation:(Math.random()-.5)*(gold?2.3:1.35),size:.82+Math.random()*.23,color:colors[Math.floor(Math.random()*colors.length)],gold,cat:i%4===2});
+ }
+ return pile;
+}
+let toys=makePile();
+function settlePrize(index,won){
+ const toy=toys[index];
+ if(won)Object.assign(toy,pilePosition(toys.filter((_,i)=>i!==index)),{rotation:(Math.random()-.5)*1.5,y:.6+Math.random()*.13});
+ else{toy.rotation+=(Math.random()-.5)*.35;toy.y=Math.max(.56,toy.y-.06);}
+}
+
+function resize(){const r=canvas.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(devicePixelRatio||1,2);canvas.width=W*DPR;canvas.height=H*DPR;}
+new ResizeObserver(resize).observe(canvas);
+function project(x,y,z){const ca=Math.cos(angle),sa=Math.sin(angle),ce=Math.cos(elevation),se=Math.sin(elevation),dy=y-2.03,depth=distance-(dy*se+(x*sa+z*ca)*ce),f=Math.min(W*1.6,H*1.46);return{x:W/2+(x*ca-z*sa)*f/depth,y:H*.5-(dy*ce-(x*sa+z*ca)*se)*f/depth,s:f/depth,d:depth};}
+function nearest(plushOnly=false){let best=0,min=Infinity;toys.forEach((t,i)=>{if(plushOnly&&mode==='plush'&&t.gold)return;const d=(t.x-pos.x)**2+(t.z-pos.z)**2;if(d<min){min=d;best=i;}});return best;}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*clamp(t,0,1),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+let drawList=[];
+function poly(points,fill,stroke){const ps=points.map(p=>project(...p));drawList.push({d:ps.reduce((a,p)=>a+p.d,0)/ps.length,draw:()=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}});}
+function line(points,color,width=2){const ps=points.map(p=>project(...p));drawList.push({d:ps.reduce((a,p)=>a+p.d,0)/ps.length-.005,draw:()=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width*ps[0].s/100;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}});}
+function box(x,y,z,w,h,l,color){let a=x-w/2,b=x+w/2,c=y-h/2,d=y+h/2,e=z-l/2,f=z+l/2;poly([[a,c,e],[b,c,e],[b,d,e],[a,d,e]],color);poly([[a,c,f],[b,c,f],[b,d,f],[a,d,f]],color);poly([[a,c,e],[a,c,f],[a,d,f],[a,d,e]],color);poly([[b,c,e],[b,c,f],[b,d,f],[b,d,e]],color);poly([[a,d,e],[b,d,e],[b,d,f],[a,d,f]],color);poly([[a,c,e],[b,c,e],[b,c,f],[a,c,f]],color);}
+function round(x,y,w,h,r,fill){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fillStyle=fill;ctx.fill();}
+function drawToy(t,x,y,z,rotation=0){
+ const p=project(x,y,z);drawList.push({d:p.d,draw:()=>{ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.s/100*t.size,p.s/100*t.size);ctx.rotate(rotation);
+ if(mode==='balls'){let g=ctx.createRadialGradient(-10,-12,3,0,0,31);g.addColorStop(0,'#fff');g.addColorStop(.4,t.color);g.addColorStop(1,'#8cae92');ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.beginPath();ctx.ellipse(0,1,28,7,0,0,Math.PI);ctx.strokeStyle='#fff9';ctx.lineWidth=3;ctx.stroke();round(-7,-6,14,13,5,'#ffffffbb');}
+ else if(t.gold){ctx.rotate(-.18);round(-33,-21,66,43,6,'#d8ac41');round(-30,-23,60,41,6,'#f1cf73');ctx.strokeStyle='#fff3bf';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.strokeRect(-25,-17,50,29);ctx.setLineDash([]);ctx.fillStyle='#7b602c';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('+500',0,2);ctx.font='6px system-ui';ctx.fillText('SEASON POINTS',0,11);}
+ else{
+ const fur=t.color,cream='#fff2da',dark='#3e3528';
+ const oval=(x,y,rx,ry,fill)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();};
+ oval(24,18,12,15,fur);oval(0,14,25,28,fur);oval(-19,35,11,8,fur);oval(19,35,11,8,fur);
+ oval(0,19,16,20,cream);oval(-26,13,9,15,fur);oval(26,13,9,15,fur);
+ if(t.cat){for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*12,-29);ctx.lineTo(s*28,-46);ctx.lineTo(s*30,-14);ctx.closePath();ctx.fillStyle=fur;ctx.fill();ctx.beginPath();ctx.moveTo(s*18,-27);ctx.lineTo(s*25,-37);ctx.lineTo(s*26,-21);ctx.closePath();ctx.fillStyle='#daa5a0';ctx.fill();}}
+ else{oval(-24,-25,13,18,fur);oval(24,-25,13,18,fur);oval(-25,-27,6,9,'#bb855e');oval(25,-27,6,9,'#bb855e');}
+ oval(0,-11,31,28,fur);oval(-13,-12,15,17,cream);oval(13,-12,15,17,cream);oval(0,1,21,15,cream);
+ oval(-11,-13,3.1,4.3,dark);oval(11,-13,3.1,4.3,dark);oval(-12,-14,1,1,'#fff');oval(10,-14,1,1,'#fff');
+ oval(-19,-2,5,3,'#e9b5a5');oval(19,-2,5,3,'#e9b5a5');oval(0,-3,4.3,3.3,dark);
+ ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,4);ctx.quadraticCurveTo(-5,8,-8,4);ctx.moveTo(0,4);ctx.quadraticCurveTo(5,8,8,4);ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.stroke();
+ if(t.cat){ctx.beginPath();for(const s of[-1,1]){ctx.moveTo(s*19,0);ctx.lineTo(s*29,-2);ctx.moveTo(s*19,4);ctx.lineTo(s*29,6);}ctx.strokeStyle='#8e7d68';ctx.lineWidth=1.2;ctx.stroke();}
+ }
+ ctx.restore();}});
+}
+function render(now){
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ if(!busy&&!modalOpen()){let mx=move.x+(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0),mz=move.z+(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0),mag=Math.max(1,Math.hypot(mx,mz));mx/=mag;mz/=mag;pos.x=clamp(pos.x+(mx*Math.cos(angle)+mz*Math.sin(angle))*dt*1.45,-1.35,1.35);pos.z=clamp(pos.z+(-mx*Math.sin(angle)+mz*Math.cos(angle))*dt*1.45,-1.07,1.07);}
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+ const bg=ctx.createRadialGradient(W*.45,H*.43,10,W*.5,H*.5,H*.6);bg.addColorStop(0,'#fff8e9');bg.addColorStop(1,'#eadeca');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#244e4310';ctx.beginPath();ctx.ellipse(W/2,H*.92,W*.29,18,0,0,7);ctx.fill();
+ drawList=[];
+ if(elevation>-.3)box(0,0,0,3.7,.45,3.1,'#bba27b');
+ poly([[-1.65,.24,-1.3],[1.65,.24,-1.3],[1.65,.24,1.3],[-1.65,.24,1.3]],elevation>-.3?'#ded1bb':'#ded1bb1a');
+ toys.forEach(toy=>{const shadow=[];for(let n=0;n<16;n++){const q=n/16*Math.PI*2;shadow.push([toy.x+.34*Math.cos(q),.257,toy.z+.23*Math.sin(q)]);}poly(shadow,'#4d493217');});
+ poly([[-1.7,.25,-1.4],[1.7,.25,-1.4],[1.7,4.25,-1.4],[-1.7,4.25,-1.4]],'#c7dfd00d','#a8c0b35e');
+ for(let x of[-1.7,1.7])poly([[x,.25,-1.4],[x,.25,1.4],[x,4.25,1.4],[x,4.25,-1.4]],'#dff2e20c','#adc5b355');
+ if(elevation<.9)box(0,4.39,0,3.7,.25,3.1,'#d2bd96');
+ for(let x of[-1.73,1.73])for(let z of[-1.43,1.43])line([[x,.2,z],[x,4.3,z]],'#aa8e60',10);
+ for(let z of[-1.43,1.43])line([[-1.73,4.26,z],[1.73,4.26,z]],'#eee0bc',7);
+ poly([[-1.65,.265,.76],[-.79,.265,.76],[-.79,.265,1.3],[-1.65,.265,1.3]],'#463621');
+ let selected=nearest(),cx=pos.x,cz=pos.z,cy=3.63,grip=1,t=anim?(now-anim.started)/1000:0;
+ if(anim){const target=toys[anim.index];cx=anim.from.x;cz=anim.from.z;
+ const reach=target.y+.51;
+ if(t<1.25)cy=mix(3.63,reach,ease(t/1.25));
+ else if(t<1.8){cy=reach;grip=1-ease((t-1.25)/.55);}
+ else if(t<3){cy=mix(reach,3.63,ease((t-1.8)/1.2));grip=0;}
+ else{cy=3.63;grip=t>4.3?ease((t-4.3)/.35):0;if(anim.award){cx=mix(anim.from.x,-1.22,ease((t-3)/1.2));cz=mix(anim.from.z,1.07,ease((t-3)/1.2));}}
+ selected=anim.index;}
+ const target=toys[selected];const aligned=Math.hypot(target.x-pos.x,target.z-pos.z)<=.30;let ring=[];for(let i=0;i<=40;i++){let q=i/40*Math.PI*2;ring.push([pos.x+.30*Math.cos(q),.27,pos.z+.30*Math.sin(q)]);}line(ring,aligned?'#b27a22':'#a98a58',2);line([[pos.x,3.07,pos.z],[pos.x,.28,pos.z]],'#8c6b393d',.75);
+ toys.forEach((toy,i)=>{let x=toy.x,y=toy.y,z=toy.z,r=toy.rotation;if(anim&&anim.aligned&&i===anim.index&&t>1.65){if(anim.award){if(t<4.4){x=cx;y=cy-.43;z=cz;}else{x=-1.22;z=1.07;y=mix(3.2,-.5,ease((t-4.4)/.55));if(y<.2)return;}}else if(t<2.55){y=cy-.43;r=toy.rotation+Math.sin(t*13)*.15;}else if(t<3.1){y=mix(2.4,toy.y,ease((t-2.55)/.5));r=toy.rotation+Math.sin(t*12)*.2;}}drawToy(toy,x,y,z,r);});
+ line([[-1.55,4.12,cz],[1.55,4.12,cz]],'#8c7654',5);box(cx,4.04,cz,.38,.18,.35,'#5c482f');line([[cx,4.03,cz],[cx,cy+.18,cz]],'#9b8664',3);
+ for(let i=0;i<3;i++){let q=i*Math.PI*2/3,spread=.18+grip*.22;line([[cx,cy,cz],[cx+Math.cos(q)*.34,cy-.22,cz+Math.sin(q)*.34],[cx+Math.cos(q)*spread,cy-.51,cz+Math.sin(q)*spread]],'#8d7854',5);}
+ box(cx,cy+.03,cz,.3,.2,.3,'#c8b184');
+ drawList.sort((a,b)=>b.d-a.d).forEach(c=>c.draw());
+ const label=project(0,4.38,1.58);ctx.fillStyle='#564024';ctx.textAlign='center';ctx.font='800 '+Math.max(10,label.s*.13)+'px system-ui';ctx.fillText('MY AI PET',label.x,label.y+4);
+ const gate=project(-1.22,.11,1.59);ctx.font='bold 9px system-ui';ctx.fillStyle='#fff1d3';ctx.fillText('PRIZE OUT',gate.x,gate.y);
+ if(!busy){$('#target').textContent=!aligned?'移動光圈，對準獎品':mode==='balls'?'已瞄準：驚喜球':target.gold?'已瞄準：金色積分券':'已瞄準：My AI Pet 玩偶';$('#target').classList.toggle('locked',aligned);}
+ if(anim&&t>5.1){const result=anim;if(result.aligned)settlePrize(result.index,!!result.award);anim=null;busy=false;pos={x:0,z:0};$('#status').textContent='準備好，遇見你的 AI 夥伴';update();if(result.award){beep(true);awardScreen(result.award,mode==='balls');}else{beep();toast(!result.aligned?(result.strong?'抓空了！強爪持續中，對準獎品再試。':'抓空了，移動光圈對準獎品中心。'):'爪子鬆開了… 保夾消費已累積。');}}
+ requestAnimationFrame(render);
+}
+function drop(){
+ if(busy||modalOpen())return;
+ const cost=state.roundSpend>=150?0:10;
+ if(state.credits<cost){toast('先領取示範 credits，再來試試！');return;}
+ const index=nearest(),target=toys[index],kind=target.gold?'gold':'plush';
+ const aligned=Math.hypot(target.x-pos.x,target.z-pos.z)<=.30;
+ const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);
+ const result=resolvePlay(state,kind,bytes[0]/4294967296,Date.now().toString(36)+'-'+bytes[0].toString(36),aligned);
+ if(!result)return;
+ const spent=state.roundSpend+result.cost;
+ busy=true;state=result.state;
+ anim={...result,roundSpend:spent,index,started:performance.now(),from:{...pos}};
+ save();release();keys.clear();
+ $('#status').textContent=result.strong?'強爪出動 · 瞄準仍然很重要':'正在下爪… 把幸運抓住。';beep();
+}
+$('#drop').onclick=drop;
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const views={front:[0,.12],left:[-Math.PI/2,.15],right:[Math.PI/2,.15],top:[0,1.38],bottom:[0,-1.05]};[angle,elevation]=views[b.dataset.view];document.querySelectorAll('[data-view]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});});
+canvas.onpointerdown=e=>{orbit={x:e.clientX,y:e.clientY,a:angle,e:elevation};canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{if(orbit){angle=orbit.a-(e.clientX-orbit.x)*.009;elevation=clamp(orbit.e+(e.clientY-orbit.y)*.007,-1.4,1.4);document.querySelectorAll('[data-view]').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});}};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>orbit=null;
+canvas.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance+e.deltaY*.006,7,12);},{passive:false});
+const joy=$('#joystick'),knob=$('#knob');let joyActive=false;
+function stick(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dz=e.clientY-r.top-r.height/2,limit=Math.min(32,r.width*.28),n=Math.max(1,Math.hypot(dx,dz)/limit);dx/=n;dz/=n;move={x:dx/limit,z:dz/limit};knob.style.transform='translate('+dx+'px,'+dz+'px)';}
+joy.onpointerdown=e=>{if(busy||modalOpen())return;e.preventDefault();joyActive=true;joy.setPointerCapture(e.pointerId);stick(e);};
+joy.onpointermove=e=>{if(joyActive)stick(e);};
+function release(){joyActive=false;move={x:0,z:0};knob.style.transform='';}
+joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=release;
+document.querySelectorAll('[data-dir]').forEach(b=>{b.onpointerdown=e=>{if(busy||modalOpen())return;e.preventDefault();const m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dir];move={x:m[0],z:m[1]};b.setPointerCapture(e.pointerId);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=release;b.onclick=e=>{if(e.detail===0&&!busy&&!modalOpen()){const m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.dir];pos.x=clamp(pos.x+.2*(m[0]*Math.cos(angle)+m[1]*Math.sin(angle)),-1.35,1.35);pos.z=clamp(pos.z+.2*(-m[0]*Math.sin(angle)+m[1]*Math.cos(angle)),-1.07,1.07);}};});
+window.addEventListener('keydown',e=>{if(modalOpen()||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;let k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)){e.preventDefault();keys.add(k);}if(e.code==='Space'){if(document.activeElement.tagName==='BUTTON'&&document.activeElement.id!=='drop')return;e.preventDefault();if(!e.repeat)drop();}});
+window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
+window.addEventListener('blur',()=>{keys.clear();release();orbit=null;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();release();}});
+update();resize();requestAnimationFrame(render);
+const pending=state.awards.find(a=>a.id===state.pending);if(pending)awardScreen(pending);
+
+</script></body></html>
